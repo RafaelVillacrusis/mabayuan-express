@@ -18,6 +18,7 @@
     .sa-badge-inactive { background:#f1f5f9;color:#64748b; }
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=1" />
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body class="sa-portal" data-page="dashboard">
 
@@ -66,16 +67,7 @@
 <div class="admin-shell">
   <aside class="admin-sidebar">
     <div class="admin-sidebar-brand">
-      <div class="sa-mark" style="background:transparent;padding:0;display:flex;align-items:center;justify-content:center;"><svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="6" y="3" width="20" height="26" rx="3" fill="rgba(255,255,255,0.22)"/>
-  <path d="M20 3 L26 9 L20 9 Z" fill="rgba(255,255,255,0.18)"/>
-  <path d="M20 3 L20 9 L26 9" stroke="rgba(255,255,255,0.55)" stroke-width="1" fill="none"/>
-  <line x1="10" y1="14" x2="22" y2="14" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="18" x2="22" y2="18" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="22" x2="17" y2="22" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="26" cy="28" r="7" fill="#fff"/>
-  <polyline points="22.5,28 25,30.5 29.5,25.5" stroke="#8b2131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg></div>
+      <div class="sa-mark" style="background:transparent;padding:0;display:flex;align-items:center;justify-content:center;"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="32" height="32"></div>
       <h2>Mabayuan Express</h2>
       <small>System Administrator</small>
     </div>
@@ -90,7 +82,7 @@
       <a class="sa-nav-item" data-nav="audit" href="/system-admin/audit-trail"><span class="sa-icon">📋</span> Audit Trail</a>
       <a class="sa-nav-item" data-nav="ai" data-section="ai" href="/system-admin/dashboard?section=ai"><span class="sa-icon">🤖</span> AI Usage</a>
       <div class="sa-nav-label">System</div>
-      <a class="sa-nav-item sa-nav-backup" href="/api/system-admin/backup" title="Download a copy of all system records"><span class="sa-icon">💾</span> <span>Download Backup<span class="sa-nav-hint">Saves a copy of all records</span></span></a>
+      <a class="sa-nav-item sa-nav-backup" href="/api/system-admin/backup" title="Download a copy of all system records"><span class="sa-icon">💾</span> <span>Download Backup</span></a>
     </nav>
     <div class="admin-sidebar-footer">
       <div class="sa-user-card">
@@ -127,7 +119,6 @@
           <div>
             <span class="st-date" id="saToday" style="display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--admin-bg,#8b3d46);margin-bottom:4px;"></span>
             <h1>Welcome, <span id="adminName">System Admin</span></h1>
-            <p>Here's how Mabayuan Express is running today.</p>
           </div>
         </div>
 
@@ -155,7 +146,6 @@
             <div class="sa-panel-header"><h2>Request Pipeline</h2><a class="sa-panel-link" href="/system-admin/recent-requests">View requests →</a></div>
             <div class="sa-panel-body">
               <div class="sa-pipe" id="saPipeline"><p style="margin:0;color:#9a7a7d">Loading…</p></div>
-              <div class="sa-pipe-foot">Where every document request currently is, from submission to pickup.</div>
             </div>
           </div>
           <div class="sa-panel">
@@ -173,25 +163,21 @@
               <a class="sa-quick-card" href="/system-admin/dashboard?section=documents" data-quick-section="documents">
                 <div class="qc-icon">📄</div>
                 <h3>Manage Documents</h3>
-                <p>Add document types and update fees or processing days.</p>
                 <div class="qc-arrow">Open documents →</div>
               </a>
               <a class="sa-quick-card" href="/system-admin/rbac">
                 <div class="qc-icon">👥</div>
                 <h3>Users &amp; Roles</h3>
-                <p>Create staff and captain accounts and control what each role can do.</p>
                 <div class="qc-arrow">Manage users →</div>
               </a>
               <a class="sa-quick-card" href="/system-admin/audit-trail">
                 <div class="qc-icon">📋</div>
                 <h3>Audit Trail</h3>
-                <p>See who did what and when across the whole system.</p>
                 <div class="qc-arrow">View logs →</div>
               </a>
               <a class="sa-quick-card" href="/api/system-admin/backup">
                 <div class="qc-icon">💾</div>
                 <h3>Download Backup</h3>
-                <p>Save a copy of all records. Do this regularly and keep it somewhere safe.</p>
                 <div class="qc-arrow">Download now →</div>
               </a>
             </div>
@@ -202,7 +188,7 @@
       <!-- ── DOCUMENTS ── -->
       <div class="sa-section" id="view-documents">
         <div class="admin-page-header">
-          <div><h1>Document Configuration</h1><p>Add and manage available document types.</p></div>
+          <div><h1>Document Configuration</h1></div>
           <button class="sa-btn sa-btn-primary sa-btn-sm" onclick="toggleDocForm()">+ Add Document</button>
         </div>
         <div class="sa-panel" id="docFormPanel" style="display:none;margin-bottom:20px;">
@@ -238,7 +224,7 @@
       <!-- ── AI USAGE ── -->
       <div class="sa-section" id="view-ai">
         <div class="admin-page-header">
-          <div><h1>AI Usage &amp; Performance</h1><p>Google Gemini request monitoring: quota, response time, and errors.</p></div>
+          <div><h1>AI Usage &amp; Performance</h1></div>
           <div style="display:flex;gap:8px;align-items:center">
             <select class="select" id="aiDays" onchange="loadAiUsage()" style="min-height:38px">
               <option value="1">Last 24 hours</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option>

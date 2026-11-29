@@ -131,9 +131,9 @@ function syncOrderControls() {
   if (!sel) return;
   sel.value = sortCol === 'created_at' ? (sortDir === 'asc' ? 'fifo' : 'newest') : 'custom';
   const colName = (document.querySelector(`#captainTable th[data-col="${sortCol}"]`) || {}).textContent || sortCol;
-  note.textContent = sel.value === 'fifo' ? 'First come, first served — the request waiting longest is at the top.'
-    : sel.value === 'newest' ? 'Most recent requests are at the top.'
-    : `Sorted by ${colName.trim()} (${sortDir === 'asc' ? 'ascending' : 'descending'}). Choose an order to go back.`;
+  note.textContent = sel.value === 'fifo' ? 'Longest waiting first.'
+    : sel.value === 'newest' ? 'Most recent first.'
+    : `Sorted by ${colName.trim()} (${sortDir === 'asc' ? 'ascending' : 'descending'}). `;
   document.getElementById('pendingFirstToggle').checked = pendingFirst;
 }
 

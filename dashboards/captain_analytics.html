@@ -196,22 +196,14 @@
     .pagination-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; flex-wrap: wrap; gap: 8px; }
     .pagination-row span { font-size: 12px; color: #9a7a7d; }</style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=1" />
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body class="rs-portal st-portal" data-page="analytics">
 <div class="page-shell">
 
   <header class="topbar rs-topbar">
       <a class="brand" href="/captain/dashboard" aria-label="Mabayuan Express — captain dashboard">
-        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <rect x="6" y="3" width="20" height="26" rx="3" fill="rgba(255,255,255,0.22)"/>
-  <path d="M20 3 L26 9 L20 9 Z" fill="rgba(255,255,255,0.18)"/>
-  <path d="M20 3 L20 9 L26 9" stroke="rgba(255,255,255,0.55)" stroke-width="1" fill="none"/>
-  <line x1="10" y1="14" x2="22" y2="14" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="18" x2="22" y2="18" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="22" x2="17" y2="22" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="26" cy="28" r="7" fill="#fff"/>
-  <polyline points="22.5,28 25,30.5 29.5,25.5" stroke="#8b2131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg></div>
+        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="36" height="36"></div>
         <div class="brand-copy"><div>Mabayuan Express</div><small>Captain Portal</small></div>
       </a>
       <nav class="rs-nav" aria-label="Main navigation">
@@ -261,7 +253,6 @@
     <div class="analytics-header">
       <div>
         <h1>Analytics Report</h1>
-        <p>Request performance and document trends for Captain review</p>
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
         <div class="date-filter">
@@ -310,7 +301,6 @@
       <!-- Graph 1: Status Breakdown (Donut) -->
       <div class="chart-card">
         <h2>Request Status Breakdown</h2>
-        <p class="chart-sub">Distribution of all requests by current status</p>
         <div class="chart-wrap" id="statusWrap">
           <div class="loading-overlay"><span class="spinner"></span> Loading…</div>
         </div>
@@ -319,7 +309,6 @@
       <!-- Graph 2: Document Type Distribution (Horizontal Bar) -->
       <div class="chart-card">
         <h2>Requests by Document Type</h2>
-        <p class="chart-sub">Most-requested document types in the selected period</p>
         <div class="chart-wrap" id="docWrap">
           <div class="loading-overlay"><span class="spinner"></span> Loading…</div>
         </div>
@@ -328,7 +317,6 @@
       <!-- Graph 3: Volume Over Time (Line) — wide -->
       <div class="chart-card wide">
         <h2>Request Volume Over Time</h2>
-        <p class="chart-sub">Daily request submissions — spot peaks and slow days</p>
         <div class="chart-wrap" id="trendWrap">
           <div class="loading-overlay"><span class="spinner"></span> Loading…</div>
         </div>

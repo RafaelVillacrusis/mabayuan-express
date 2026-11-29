@@ -9,18 +9,10 @@
   <link rel="stylesheet" href="/assets/css/staff.css?v=5" />  <style>
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=1" />
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head><body class="rs-portal st-portal" data-page="request"><div class="page-shell"><header class="topbar rs-topbar">
       <a class="brand" href="/captain/dashboard" aria-label="Mabayuan Express — captain dashboard">
-        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <rect x="6" y="3" width="20" height="26" rx="3" fill="rgba(255,255,255,0.22)"/>
-  <path d="M20 3 L26 9 L20 9 Z" fill="rgba(255,255,255,0.18)"/>
-  <path d="M20 3 L20 9 L26 9" stroke="rgba(255,255,255,0.55)" stroke-width="1" fill="none"/>
-  <line x1="10" y1="14" x2="22" y2="14" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="18" x2="22" y2="18" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="22" x2="17" y2="22" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="26" cy="28" r="7" fill="#fff"/>
-  <polyline points="22.5,28 25,30.5 29.5,25.5" stroke="#8b2131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg></div>
+        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="36" height="36"></div>
         <div class="brand-copy"><div>Mabayuan Express</div><small>Captain Portal</small></div>
       </a>
       <nav class="rs-nav" aria-label="Main navigation">
@@ -59,7 +51,7 @@
   <li><span class="dot">4</span>Claimed<small>Picked up by resident</small></li>
 </ol>
 <div class="st-next" id="stNext" hidden></div><div class="two-col"><section><div class="info-card"><h3>Resident</h3><div class="info-list"><div><span>Resident name</span><strong id="residentName">-</strong></div><div><span>Address</span><strong id="residentAddress">-</strong></div><div><span>Contact number</span><strong id="residentContact">-</strong></div><div><span>Email</span><strong id="residentEmail">-</strong></div></div></div><div class="info-card"><h3>Request Details</h3><div class="info-list"><div><span>Transaction</span><strong id="requestTransaction">-</strong></div><div><span>Document</span><strong id="requestDocument">-</strong></div><div><span>Price</span><strong id="requestPrice">-</strong></div><div><span>Suggested Release</span><strong id="requestSuggested">-</strong></div><div><span>Status</span><strong id="requestStatus">-</strong></div></div></div><div class="info-card"><h3>Purpose</h3><p id="requestPurpose" style="margin:0;line-height:1.7">-</p></div><div class="info-card" id="validIdCard"><h3>Valid ID (from registration)</h3><div id="validIdBody"><p style="margin:0;color:var(--muted)">Loading…</p></div></div></section><section><div class="info-card" id="decisionCard" hidden><h3>Your Decision</h3>
-  <p style="font-size:13px;color:#9a7a7d;margin:-4px 0 12px;">Approving sends the request to staff for processing. Declining ends the request. The resident is emailed either way.</p>
+  <p style="font-size:13px;color:#9a7a7d;margin:-4px 0 12px;">The resident is emailed either way.</p>
   <form method="POST" id="decisionForm" novalidate>
     <input type="hidden" name="decision" id="decisionValue">
     <label class="form-label" for="captainNotes">Note to the resident <span id="notesReq" style="font-weight:400;color:var(--muted)">(optional for approval, required to decline)</span></label>

@@ -66,9 +66,9 @@ function syncStaffOrderControls() {
   sel.value = staffSortCol === 'created_at' ? (staffSortDir === 'asc' ? 'fifo' : 'newest') : 'custom';
   const colName = (document.querySelector(`#staffQueueTable th[data-col="${staffSortCol}"]`) || {}).textContent || staffSortCol;
   document.getElementById('staffQueueOrderNote').textContent = sel.value === 'fifo'
-    ? 'First come, first served — the request waiting longest is at the top.'
-    : sel.value === 'newest' ? 'Most recent requests are at the top.'
-    : `Sorted by ${colName.trim()} (${staffSortDir === 'asc' ? 'ascending' : 'descending'}). Choose an order to go back.`;
+    ? 'Longest waiting first.'
+    : sel.value === 'newest' ? 'Most recent first.'
+    : `Sorted by ${colName.trim()} (${staffSortDir === 'asc' ? 'ascending' : 'descending'}). `;
   document.getElementById('staffQueueNeedsFirst').checked = staffNeedsFirst;
 }
 

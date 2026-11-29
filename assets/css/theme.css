@@ -56,12 +56,19 @@ h2, h3 { font-weight: 650; }
 }
 .topbar .brand { color: var(--text); }
 .topbar .brand-mark {
-  background: var(--primary) !important;
-  width: 36px; height: 36px; border-radius: 10px;
-  padding: 0 !important; overflow: hidden !important;
+  background: transparent !important;
+  width: 40px; height: 40px; border-radius: 50%;
+  padding: 0 !important; overflow: visible !important;
   display: grid; place-items: center;
 }
-.topbar .brand-mark svg { width: 30px; height: 30px; }
+.mx-logo { display: block; width: 100%; height: 100%; object-fit: contain; }
+.topbar .brand-mark .mx-logo { width: 40px; height: 40px; }
+.big-logo { width: 150px !important; height: 150px !important; border: 0 !important; }
+.big-logo .mx-logo-lg { width: 150px; height: 150px; }
+.sa-mark { background: transparent !important; }
+.sa-mark .mx-logo { width: 44px; height: 44px; }
+.auth-logo { background: transparent !important; width: 76px !important; height: 76px !important; }
+.auth-logo .mx-logo { width: 76px; height: 76px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.18)); }
 .topbar .brand-mark:hover { transform: none; }
 .topbar .brand-copy div { font-weight: 700; letter-spacing: -0.01em; color: var(--text); text-transform: none; }
 .topbar .brand-copy small { color: var(--muted); opacity: 1; font-weight: 500; }
@@ -282,7 +289,7 @@ body:has(.auth-bg), body:has(.auth-card) { background: var(--bg) !important; fon
 .auth-card { box-shadow: var(--shadow) !important; border: 1px solid var(--border); border-radius: 18px !important; }
 .auth-head { background: var(--primary) !important; }
 .auth-head h1, .auth-head h2, .auth-head h3 { color: #fff !important; }
-.auth-logo { box-shadow: none !important; background: rgba(255, 255, 255, .16) !important; }
+.auth-logo { box-shadow: none !important; background: transparent !important; }
 .btn-auth { background: var(--primary) !important; box-shadow: 0 1px 2px rgba(94, 37, 45, .2) !important; letter-spacing: 0 !important; }
 .btn-auth:hover { background: var(--primary-dark) !important; transform: none !important; }
 .auth-card .input { background: #fff; border: 1px solid var(--border-strong); }

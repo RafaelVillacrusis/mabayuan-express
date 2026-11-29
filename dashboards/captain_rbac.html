@@ -73,21 +73,13 @@
     .rb-policy { margin:0; padding-left:18px; font-size:13px; line-height:1.8; color:#3d2326; }
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=1" />
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body class="rs-portal st-portal" data-page="rbac">
 <div class="page-shell">
   <header class="topbar rs-topbar">
       <a class="brand" href="/captain/dashboard" aria-label="Mabayuan Express — captain dashboard">
-        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <rect x="6" y="3" width="20" height="26" rx="3" fill="rgba(255,255,255,0.22)"/>
-  <path d="M20 3 L26 9 L20 9 Z" fill="rgba(255,255,255,0.18)"/>
-  <path d="M20 3 L20 9 L26 9" stroke="rgba(255,255,255,0.55)" stroke-width="1" fill="none"/>
-  <line x1="10" y1="14" x2="22" y2="14" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="18" x2="22" y2="18" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="22" x2="17" y2="22" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="26" cy="28" r="7" fill="#fff"/>
-  <polyline points="22.5,28 25,30.5 29.5,25.5" stroke="#8b2131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg></div>
+        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="36" height="36"></div>
         <div class="brand-copy"><div>Mabayuan Express</div><small>Captain Portal</small></div>
       </a>
       <nav class="rs-nav" aria-label="Main navigation">
@@ -119,7 +111,6 @@
     <div class="st-head">
       <div>
         <h1>User Access (RBAC)</h1>
-        <p>See who can use the system and what each role can do. You can add, change and remove <strong>Staff</strong> and <strong>Captain</strong> accounts.</p>
       </div>
       <div class="st-head-actions"><button type="button" class="btn btn-small" id="addUserBtn">＋ Add user</button></div>
     </div>
@@ -132,7 +123,7 @@
     </section>
 
     <section class="panel">
-      <div class="st-section-head"><div><h2>Personnel Accounts</h2><p>Role changes and removals take effect within 30 seconds, even if the person is logged in.</p></div></div>
+      <div class="st-section-head"><div><h2>Personnel Accounts</h2></div></div>
       <div class="st-toolbar">
         <div class="st-search"><input class="input" id="userSearch" type="search" placeholder="Search name or email…" autocomplete="off" aria-label="Search accounts"></div>
         <div class="rb-filter" id="roleFilter">
@@ -152,7 +143,7 @@
     </section>
 
     <section class="panel">
-      <div class="st-section-head"><div><h2>Roles &amp; Permissions</h2><p>What each role can do in Mabayuan Express.</p></div></div>
+      <div class="st-section-head"><div><h2>Roles &amp; Permissions</h2></div></div>
       <div class="rb-roles">
         <div class="rb-role r-system_admin"><h3>System Admin <span class="rb-tag">Highest</span></h3><p>Runs and maintains the platform.</p><ul>
           <li><span class="rb-yes">✓</span>Manage all accounts, including admins</li>
@@ -210,7 +201,7 @@
         <div>
           <label class="form-label" for="uPassword">Temporary password</label>
           <div class="rb-pwd"><input class="input" id="uPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button type="button" id="pwdToggle">Show</button></div>
-          <div class="rb-hint" id="pwdHint">Use at least 8 characters with a letter and a number. Share it with the person privately.</div>
+          <div class="rb-hint" id="pwdHint">At least 8 characters, with a letter and a number.</div>
         </div>
       </div>
       <div class="rb-foot"><button type="button" class="btn btn-small btn-ghost" data-close>Cancel</button><button type="submit" class="btn btn-small" id="userSave">Create account</button></div>

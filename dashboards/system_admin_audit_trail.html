@@ -17,22 +17,14 @@
     .action-chip { display:inline-block; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600; background:#f5eded; color:#8b3d46; }
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=1" />
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body class="sa-portal" data-page="audit">
   <div class="sa-overlay" id="sidebarOverlay"></div>
 <div class="admin-shell">
   <aside class="admin-sidebar">
     <div class="admin-sidebar-brand">
-      <div class="sa-mark" style="background:transparent;padding:0;display:flex;align-items:center;justify-content:center;"><svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="6" y="3" width="20" height="26" rx="3" fill="rgba(255,255,255,0.22)"/>
-  <path d="M20 3 L26 9 L20 9 Z" fill="rgba(255,255,255,0.18)"/>
-  <path d="M20 3 L20 9 L26 9" stroke="rgba(255,255,255,0.55)" stroke-width="1" fill="none"/>
-  <line x1="10" y1="14" x2="22" y2="14" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="18" x2="22" y2="18" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="22" x2="17" y2="22" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="26" cy="28" r="7" fill="#fff"/>
-  <polyline points="22.5,28 25,30.5 29.5,25.5" stroke="#8b2131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg></div>
+      <div class="sa-mark" style="background:transparent;padding:0;display:flex;align-items:center;justify-content:center;"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="32" height="32"></div>
       <h2>Mabayuan Express</h2>
       <small>System Administrator</small>
     </div>
@@ -47,7 +39,7 @@
       <a class="sa-nav-item" data-nav="audit" href="/system-admin/audit-trail"><span class="sa-icon">📋</span> Audit Trail</a>
       <a class="sa-nav-item" data-nav="ai" data-section="ai" href="/system-admin/dashboard?section=ai"><span class="sa-icon">🤖</span> AI Usage</a>
       <div class="sa-nav-label">System</div>
-      <a class="sa-nav-item sa-nav-backup" href="/api/system-admin/backup" title="Download a copy of all system records"><span class="sa-icon">💾</span> <span>Download Backup<span class="sa-nav-hint">Saves a copy of all records</span></span></a>
+      <a class="sa-nav-item sa-nav-backup" href="/api/system-admin/backup" title="Download a copy of all system records"><span class="sa-icon">💾</span> <span>Download Backup</span></a>
     </nav>
     <div class="admin-sidebar-footer">
       <div class="sa-user-card">
@@ -79,7 +71,6 @@
       <div class="admin-page-header">
         <div>
           <h1>Audit Trail</h1>
-          <p>Full system activity log with filters for actor, action, target, and date range.</p>
         </div>
       </div>
 

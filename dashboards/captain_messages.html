@@ -94,21 +94,13 @@
   
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=1" />
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body class="rs-portal st-portal" data-page="messages">
 <div class="page-shell">
   <header class="topbar rs-topbar">
       <a class="brand" href="/captain/dashboard" aria-label="Mabayuan Express — captain dashboard">
-        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <rect x="6" y="3" width="20" height="26" rx="3" fill="rgba(255,255,255,0.22)"/>
-  <path d="M20 3 L26 9 L20 9 Z" fill="rgba(255,255,255,0.18)"/>
-  <path d="M20 3 L20 9 L26 9" stroke="rgba(255,255,255,0.55)" stroke-width="1" fill="none"/>
-  <line x1="10" y1="14" x2="22" y2="14" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="18" x2="22" y2="18" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="22" x2="17" y2="22" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="26" cy="28" r="7" fill="#fff"/>
-  <polyline points="22.5,28 25,30.5 29.5,25.5" stroke="#8b2131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg></div>
+        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="36" height="36"></div>
         <div class="brand-copy"><div>Mabayuan Express</div><small>Captain Portal</small></div>
       </a>
       <nav class="rs-nav" aria-label="Main navigation">
@@ -140,7 +132,6 @@
     <div class="st-head">
       <div>
         <h1>Announcements</h1>
-        <p>Send news and advisories to residents, staff, or everyone. Post now or schedule ahead, and choose when each one expires. Announcements sent to <strong>Everyone</strong> also appear on the website's home page while they're live. Add an image to make a poster-style announcement.</p>
       </div>
     </div>
 
@@ -198,7 +189,7 @@
               <button type="button" data-pub="tomorrow8">Tomorrow 8:00 AM</button>
               <button type="button" data-pub="monday8">Next Monday 8:00 AM</button>
             </div>
-            <div class="when-hint">Residents and staff won't see it, or get notified, until this time.</div>
+            <div class="when-hint">Hidden until this time.</div>
           </div>
         </div>
         <div class="when-box">
@@ -216,7 +207,7 @@
               <button type="button" data-days="7">1 week</button>
               <button type="button" data-days="30">1 month</button>
             </div>
-            <div class="when-hint">It disappears automatically after 11:59 PM on this day.</div>
+            <div class="when-hint">Hidden after 11:59 PM that day.</div>
           </div>
         </div>
       </div>
@@ -228,7 +219,7 @@
 
     <!-- Message History -->
     <section class="panel">
-      <div class="st-section-head"><div><h2>Your Announcements</h2><p>Scheduled, live and expired announcements, newest first.</p></div></div>
+      <div class="st-section-head"><div><h2>Your Announcements</h2></div></div>
       <div class="msg-filter" id="msgFilter">
         <button type="button" class="on" data-state="all">All</button>
         <button type="button" data-state="scheduled">Scheduled</button>

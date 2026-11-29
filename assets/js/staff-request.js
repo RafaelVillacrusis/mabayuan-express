@@ -203,7 +203,7 @@ function setupReleaseDateField(minIso) {
   text.addEventListener('input', () => {
     const digits = text.value.replace(/\D/g, '').slice(0, 6);
     text.value = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 6)].filter(Boolean).join('/');
-    if (digits.length < 6) { document.getElementById('releaseDateInput').value = ''; showReleaseHint('Type the date as mm/dd/yy, e.g. 11/25/26, or use the calendar.'); return; }
+    if (digits.length < 6) { document.getElementById('releaseDateInput').value = ''; showReleaseHint('Format: mm/dd/yy'); return; }
     const problem = checkReleaseDate(minIso);
     if (problem) showReleaseHint(problem, 'bad');
     else { picker.value = document.getElementById('releaseDateInput').value; showReleaseHint(`📅 ${longDate(picker.value)}`, 'ok'); }

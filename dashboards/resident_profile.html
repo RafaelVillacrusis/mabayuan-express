@@ -51,21 +51,13 @@
     @media (max-width:520px) { .pf-card { padding:18px 16px; } .pf-card-head { flex-direction:column; } .pf-rules { grid-template-columns:1fr; } }
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=1" />
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body class="rs-portal" data-page="profile">
   <div class="page-shell">
     <header class="topbar rs-topbar">
       <a class="brand" href="/resident/dashboard" aria-label="Mabayuan Express — go to dashboard">
-        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <rect x="6" y="3" width="20" height="26" rx="3" fill="rgba(255,255,255,0.22)"/>
-  <path d="M20 3 L26 9 L20 9 Z" fill="rgba(255,255,255,0.18)"/>
-  <path d="M20 3 L20 9 L26 9" stroke="rgba(255,255,255,0.55)" stroke-width="1" fill="none"/>
-  <line x1="10" y1="14" x2="22" y2="14" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="18" x2="22" y2="18" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="22" x2="17" y2="22" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="26" cy="28" r="7" fill="#fff"/>
-  <polyline points="22.5,28 25,30.5 29.5,25.5" stroke="#8b2131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg></div>
+        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="36" height="36"></div>
         <div class="brand-copy"><div>Mabayuan Express</div><small>Resident Portal</small></div>
       </a>
       <nav class="rs-nav" aria-label="Main navigation">
@@ -92,13 +84,12 @@
         <div>
           <a class="rs-crumb" href="/resident/dashboard">← Back to dashboard</a>
           <h1>My Profile</h1>
-          <p>Update your contact number, email and password. Email and password changes are confirmed with a code sent by email.</p>
         </div>
       </div>
 
       <div class="pf-grid">
         <section class="panel pf-card">
-          <div class="pf-card-head"><div><h2>Personal information</h2><p>Verified with your valid ID by barangay staff.</p></div></div>
+          <div class="pf-card-head"><div><h2>Personal information</h2></div></div>
           <dl class="pf-info">
             <dt>Full name</dt><dd id="pfName">—</dd>
             <dt>Birth date</dt><dd id="pfBirth">—</dd>
@@ -106,13 +97,13 @@
             <dt>Address</dt><dd id="pfAddress">—</dd>
             <dt>Member since</dt><dd id="pfSince">—</dd>
           </dl>
-          <p class="pf-note">To correct your name, birth date or address, please visit the Barangay Hall with a valid ID.</p>
+          <p class="pf-note">To correct your name, birth date or address, visit the Barangay Hall.</p>
         </section>
 
         <div class="pf-col">
           <!-- Contact number -->
           <section class="panel pf-card">
-            <div class="pf-card-head"><div><h2>Contact number</h2><p>Used if the barangay needs to reach you about a request.</p></div></div>
+            <div class="pf-card-head"><div><h2>Contact number</h2></div></div>
             <form id="contactForm" novalidate>
               <label class="form-label" for="pfPhone">Mobile number</label>
               <div class="ph-phone-wrap">
@@ -128,7 +119,7 @@
           <!-- Email -->
           <section class="panel pf-card">
             <div class="pf-card-head">
-              <div><h2>Email address</h2><p>You log in and receive updates with this email.</p></div>
+              <div><h2>Email address</h2></div>
               <button type="button" class="btn btn-small btn-ghost" id="emailStartBtn">Change email</button>
             </div>
             <div class="pf-current"><span>Current email</span><strong id="pfEmail">—</strong></div>
@@ -138,7 +129,7 @@
               <input class="input" id="pfNewEmail" type="email" autocomplete="email" placeholder="name@example.com">
               <label class="form-label" for="pfEmailPw" style="margin-top:12px">Current password</label>
               <div class="pf-pw"><input class="input" id="pfEmailPw" type="password" autocomplete="current-password"><button type="button" data-show="pfEmailPw">Show</button></div>
-              <div class="pf-hint">We'll send a 6-digit code to the <strong>new</strong> email to confirm you own it.</div>
+              <div class="pf-hint">We'll send a code to the <strong>new</strong> email.</div>
               <div class="pf-msg" id="emailMsg" role="alert" hidden></div>
               <div class="pf-actions"><button type="button" class="btn btn-small btn-ghost" data-cancel="email">Cancel</button><button class="btn btn-small" type="submit" id="emailSend">Send verification code</button></div>
             </form>
@@ -160,7 +151,7 @@
           <!-- Password -->
           <section class="panel pf-card">
             <div class="pf-card-head">
-              <div><h2>Password</h2><p>Use a strong password you don't use anywhere else.</p></div>
+              <div><h2>Password</h2></div>
               <button type="button" class="btn btn-small btn-ghost" id="pwStartBtn">Change password</button>
             </div>
 
@@ -177,7 +168,7 @@
               </ul>
               <label class="form-label" for="pfConfirmPw">Confirm new password</label>
               <div class="pf-pw"><input class="input" id="pfConfirmPw" type="password" autocomplete="new-password"><button type="button" data-show="pfConfirmPw">Show</button></div>
-              <div class="pf-hint">We'll send a 6-digit code to your current email to confirm it's you.</div>
+              <div class="pf-hint">We'll email you a code to confirm.</div>
               <div class="pf-msg" id="pwMsg" role="alert" hidden></div>
               <div class="pf-actions"><button type="button" class="btn btn-small btn-ghost" data-cancel="password">Cancel</button><button class="btn btn-small" type="submit" id="pwSend">Send verification code</button></div>
             </form>

@@ -12,27 +12,14 @@
   <title>Mabayuan Express</title>
   <link rel="stylesheet" href="/assets/css/style.css" />
   <link rel="stylesheet" href="/assets/css/theme.css?v=1" />
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body>
   <div class="page-shell">
     <div class="nav-overlay" id="navOverlay" onclick="closeNav()"></div>
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Document body -->
-  <rect x="6" y="3" width="20" height="26" rx="3" fill="rgba(255,255,255,0.22)"/>
-  <!-- Folded corner -->
-  <path d="M20 3 L26 9 L20 9 Z" fill="rgba(255,255,255,0.18)"/>
-  <path d="M20 3 L20 9 L26 9" stroke="rgba(255,255,255,0.55)" stroke-width="1" fill="none"/>
-  <!-- Lines representing text -->
-  <line x1="10" y1="14" x2="22" y2="14" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="18" x2="22" y2="18" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="22" x2="17" y2="22" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <!-- Checkmark circle badge -->
-  <circle cx="26" cy="28" r="7" fill="#fff"/>
-  <circle cx="26" cy="28" r="7" fill="none" stroke="rgba(139,33,49,0.15)" stroke-width="1"/>
-  <polyline points="22.5,28 25,30.5 29.5,25.5" stroke="#8b2131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg></div>
+        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="36" height="36"></div>
         <div class="brand-copy"><div>MABAYUAN EXPRESS</div><small>Document Request Portal</small></div>
       </div>
       <button class="nav-toggle" id="navToggle" onclick="openNav()" aria-label="Open menu">☰</button>
@@ -59,28 +46,14 @@
       <section class="hero">
         <div class="hero-art">
           <div class="logo-stack">
-            <div class="big-logo" style="border:none;background:transparent;"><svg width="88" height="88" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Document body -->
-  <rect x="8" y="4" width="34" height="44" rx="5" fill="var(--primary, #8b2131)" opacity="0.08"/>
-  <rect x="8" y="4" width="34" height="44" rx="5" stroke="var(--primary, #8b2131)" stroke-width="2" fill="none"/>
-  <!-- Folded corner -->
-  <path d="M32 4 L42 14 L32 14 Z" fill="var(--primary, #8b2131)" opacity="0.12"/>
-  <path d="M32 4 L32 14 L42 14" stroke="var(--primary, #8b2131)" stroke-width="1.5" fill="none" opacity="0.5"/>
-  <!-- Text lines -->
-  <line x1="14" y1="22" x2="36" y2="22" stroke="var(--primary, #8b2131)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-  <line x1="14" y1="29" x2="36" y2="29" stroke="var(--primary, #8b2131)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-  <line x1="14" y1="36" x2="26" y2="36" stroke="var(--primary, #8b2131)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-  <!-- Checkmark badge -->
-  <circle cx="44" cy="46" r="12" fill="var(--primary, #8b2131)"/>
-  <polyline points="38.5,46 42.5,50 50,41" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg></div>
+            <div class="big-logo" style="border:none;background:transparent;"><img src="/assets/img/logo.png" alt="Barangay Mabayuan seal" class="mx-logo mx-logo-lg" width="120" height="120"></div>
             <h2 style="margin:0">MABAYUAN EXPRESS</h2>
             <p style="margin:8px 0 0;color:#736a6b;letter-spacing:2px;">REQUEST • TRACK • RELEASE</p>
           </div>
         </div>
         <div class="hero-copy">
           <h1>Barangay document requests with clear approval and release tracking</h1>
-          <p>Residents can request documents online, the captain can approve or decline requests, staff can set release dates and mark claims, and the system admin can manage users, residents, and document settings.</p>
+          <p>Request barangay documents online and track them until pickup.</p>
           <div class="button-row">
             <a class="btn" href="/resident/register">Create resident account</a>
             <a class="btn btn-ghost" href="/login">Login</a>
@@ -90,7 +63,7 @@
 
       <section class="services-section">
         <h2 class="section-title" style="font-size:22px; text-align:center;">Available Services</h2>
-        <p class="services-hint">Tap a service to preview a sample document</p>
+        <p class="services-hint">Tap to preview a sample</p>
         <div class="services-grid">
 
           <!-- Barangay Clearance -->
@@ -399,7 +372,6 @@
         <div class="lp-card lp-cal-card">
 
           <h2 class="section-title" style="font-size:20px;text-align:center;margin-bottom:0.25rem;">Philippine Holidays</h2>
-          <p style="text-align:center;color:#736a6b;margin-top:0.25rem;margin-bottom:1.25rem;font-size:0.88rem;">Official regular and special non-working holidays</p>
 
           <!-- Month nav -->
           <div id="cal-nav" style="display:flex;align-items:center;justify-content:center;gap:0.75rem;margin-bottom:1.1rem;flex-wrap:wrap;">
@@ -433,7 +405,6 @@
         <!-- Barangay Announcements -->
         <div class="lp-card lp-ann-card" aria-labelledby="lpAnnTitle">
           <h2 class="section-title" id="lpAnnTitle" style="font-size:20px;margin:0;text-align:center;">Barangay Announcements</h2>
-          <p class="lp-ann-sub">Latest news and advisories from Barangay Mabayuan</p>
           <div class="lp-ann-carousel" id="lpAnnCarousel" role="region" aria-roledescription="carousel" aria-label="Barangay announcements" tabindex="0">
             <div class="lp-ann-viewport" id="lpAnnViewport">
               <div class="lp-ann-track" id="lpAnnList" aria-live="polite">
