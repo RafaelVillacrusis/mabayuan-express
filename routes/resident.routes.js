@@ -27,6 +27,7 @@ const {
 const { createAuditLog } = require('../actions/audit.actions');
 const bcrypt = require('bcryptjs');
 const profile = require('../actions/profile.actions');
+const docTemplates = require('../actions/document-template.actions');
 const { VALID_ID_TYPES, ALLOWED_UPLOAD_MIME, uploadToStorage, removeFromStorage, sendStoredFile, FILE_NOT_FOUND_PAGE } = require('../actions/upload.actions');
 
 const router = express.Router();
@@ -51,6 +52,22 @@ router.get('/resident/request', requireResident, (req, res) =>
 router.get('/api/public/documents', async (req, res) => {
   const rows = await getAvailableDocuments();
   res.json(rows);
+});
+
+// What the Request a Document form asks for each document (purpose choices + extra details).
+// Only the questions — the templates themselves stay with staff.
+router.get('/api/resident/document-forms', requireResident, async (req, res) => {
+  try {
+    const rows = await getAvailableDocuments();
+    const out = {};
+    for (const d of rows) {
+      out[d.document_id] = docTemplates.residentForm(docTemplates.templateFor(d.document_name));
+    }
+    res.json(out);
+  } catch (err) {
+    console.error('Document forms error:', err);
+    res.status(500).json({ error: 'Could not load the request form.' });
+  }
 });
 
 // Public barangay announcements for the landing page — live announcements the Captain sent to Everyone
@@ -266,7 +283,7 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
 }, async (req, res) => {
   try {
     const residentId = req.session.resident.resident_id;
-    const { document_id, contact_number, purpose, purpose_details } = req.body;
+    const { document_id, contact_number, purpose, purpose_details, document_fields } = req.body;
     const fail = (error, field) => res.status(400).json({ error, field });
 
     // Validate contact number — must be 11 digits starting with 09
@@ -274,7 +291,6 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
       const cleaned = contact_number.startsWith('0') ? contact_number : '0' + contact_number;
       if (!/^09[0-9]{9}$/.test(cleaned)) return fail('Please enter a valid mobile number (10 digits starting with 9).', 'contact_number');
     }
-    if (!purpose) return fail('Please choose the purpose of your request.', 'purpose');
 
 
     // Document
@@ -288,6 +304,23 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
     const documentRow = docResult.rows[0];
     if (!documentRow) return fail('The selected document is not available. Please choose another one.', 'document_id');
 
+    // Purpose + the details this document's template needs
+    const template = docTemplates.templateFor(documentRow.document_name);
+    let combinedPurpose, fieldValues = null;
+    if (template) {
+      let answers = {};
+      try { answers = typeof document_fields === 'string' ? JSON.parse(document_fields || '{}') : (document_fields || {}); }
+      catch { return fail('Your answers could not be read. Please refresh the page and try again.'); }
+      if (!answers || typeof answers !== 'object' || Array.isArray(answers)) answers = {};
+      const checked = docTemplates.validateResidentInput(template, { ...answers, PURPOSE_CHOICE: purpose, PURPOSE_OTHER: purpose_details });
+      if (checked.error) return fail(checked.error, checked.field);
+      combinedPurpose = checked.purpose;
+      fieldValues = checked.values;
+    } else {
+      if (!purpose) return fail('Please choose the purpose of your request.', 'purpose');
+      combinedPurpose = [purpose, purpose_details].filter(Boolean).join(' - ');
+    }
+
     // Resident
     // The valid ID checked by staff at registration is used for every request
     const residentResult = await pool.query(
@@ -297,7 +330,6 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
     const resident = residentResult.rows[0] || {};
 
     const transactionNo = generateTransactionNumber();
-    const combinedPurpose = [purpose, purpose_details].filter(Boolean).join(' - ');
     const suggestedReleaseDate = toDateInput(
       addBusinessDays(new Date(), documentRow.processing_days)
     );
@@ -306,9 +338,9 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
       `INSERT INTO requests
         (resident_id, document_id, document_name, price_at_request,
          processing_days_at_request, suggested_release_date, status,
-         transaction_no, purpose, contact_number, valid_id_path, valid_id_type)
+         transaction_no, purpose, contact_number, valid_id_path, valid_id_type, document_fields)
        VALUES
-        ($1,$2,$3,$4,$5,$6,'Pending Approval',$7,$8,$9,$10,$11)
+        ($1,$2,$3,$4,$5,$6,'Pending Approval',$7,$8,$9,$10,$11,$12::jsonb)
        RETURNING request_id`,
       [
         residentId,
@@ -321,7 +353,8 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
         combinedPurpose || null,
         contact_number || resident.phone_number || null,
         resident.valid_id_path || null,
-        resident.valid_id_type || null
+        resident.valid_id_type || null,
+        fieldValues ? JSON.stringify(fieldValues) : null
       ]
     );
 

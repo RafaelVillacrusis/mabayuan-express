@@ -24,6 +24,7 @@ const multer = require('multer');
 const announcementUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } }).single('image');
 const ANNOUNCEMENT_IMAGE_MIME = /^image\/(jpeg|png|webp|gif)$/;
 const docs = require('../actions/document.actions');
+const { generateForRequest } = require('../actions/document-template.actions');
 
 const router = express.Router();
 
@@ -127,6 +128,21 @@ router.post('/api/captain/requests/:id/decision', requireRole('captain'), async 
       changedByUserId: req.session.user.user_id,
       changedByRole: 'captain'
     });
+
+    // Approved → fill the official document from its template (staff can edit it before printing)
+    if (decision === 'approve') {
+      try {
+        const t = await generateForRequest(request);
+        if (t) await createRequestLog({
+          requestId, actionType: 'DOCUMENT_GENERATED', oldStatus: newStatus, newStatus,
+          remarks: `${request.document_name} generated and ready for staff to print.`,
+          changedByUserId: req.session.user.user_id, changedByRole: 'captain',
+        });
+      } catch (err) {
+        // The approval still stands; staff can open the document later and it is built then
+        console.error('Document generation failed:', err.message);
+      }
+    }
 
     await createResidentNotification({
       residentId: request.resident_id,

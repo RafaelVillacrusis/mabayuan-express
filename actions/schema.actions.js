@@ -15,6 +15,12 @@ async function ensureSchema() {
       ALTER TABLE requests  ADD COLUMN IF NOT EXISTS valid_id_type VARCHAR(80);
       ALTER TABLE requests  ADD COLUMN IF NOT EXISTS release_time TIME;
 
+      -- Official document: values for the Word template, filled when the Captain approves
+      ALTER TABLE requests  ADD COLUMN IF NOT EXISTS document_fields       JSONB;
+      ALTER TABLE requests  ADD COLUMN IF NOT EXISTS document_generated_at TIMESTAMPTZ;
+      ALTER TABLE requests  ADD COLUMN IF NOT EXISTS document_updated_at   TIMESTAMPTZ;
+      ALTER TABLE requests  ADD COLUMN IF NOT EXISTS document_updated_by   INTEGER;
+
       -- Announcements: schedule in advance and expire on a chosen date
       ALTER TABLE captain_messages ADD COLUMN IF NOT EXISTS publish_at  TIMESTAMPTZ;
       ALTER TABLE captain_messages ADD COLUMN IF NOT EXISTS expires_at  TIMESTAMPTZ;

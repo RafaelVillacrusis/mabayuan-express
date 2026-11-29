@@ -16,6 +16,7 @@ const captainRoutes = require('./routes/captain.routes');
 const staffRoutes = require('./routes/staff.routes');
 const helpRoutes = require('./routes/help.routes');
 const aiRoutes = require('./routes/ai.routes');
+const documentRoutes = require('./routes/document.routes');
 const { initRealtime } = require('./node/realtime');
 
 const app = express();
@@ -39,6 +40,9 @@ initRealtime(io, sessionMiddleware);
 
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Renders the filled Word document in the browser for printing (staff/captain print page)
+app.use('/vendor/docx-preview', express.static(path.join(__dirname, 'node_modules/docx-preview/dist')));
+app.use('/vendor/jszip', express.static(path.join(__dirname, 'node_modules/jszip/dist')));
 
 app.use(authRoutes);
 app.use(residentRoutes);
@@ -47,6 +51,7 @@ app.use(captainRoutes);
 app.use(staffRoutes);
 app.use(helpRoutes);
 app.use(aiRoutes);
+app.use(documentRoutes);
 
 app.use((req, res) => {
   res.status(404).send('Page not found.');

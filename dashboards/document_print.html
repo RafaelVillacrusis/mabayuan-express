@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Official Document — Mabayuan Express</title>
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
+  <style>
+    :root { --bg:#e9e4e5; --ink:#2d1518; --muted:#6b5a5d; --primary:#7a2d38; }
+    * { box-sizing:border-box; }
+    html, body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter, 'Segoe UI', Arial, sans-serif; }
+    .bar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+           padding:10px 16px; background:linear-gradient(100deg,#4f1d25 0%,#7a2d38 48%,#9b3f4a 100%); color:#fff; }
+    .bar h1 { font-size:15px; margin:0; font-weight:600; flex:1; min-width:180px; }
+    .bar small { display:block; font-weight:400; opacity:.8; font-size:12px; }
+    .bar button, .bar a { font:inherit; font-size:13.5px; font-weight:600; border:0; border-radius:9px; padding:8px 14px; cursor:pointer; text-decoration:none; }
+    .bar .primary { background:#fff; color:var(--primary); }
+    .bar .ghost { background:rgba(255,255,255,.14); color:#fff; }
+    .bar button:disabled { opacity:.6; cursor:wait; }
+    #state { text-align:center; padding:48px 16px; color:var(--muted); font-size:14px; }
+    #doc { overflow-x:auto; }
+    #doc .docx-wrapper { background:transparent; padding:20px 0 36px; }
+    #doc .docx-wrapper > section.docx { box-shadow:0 6px 24px rgba(45,21,24,.14); margin-bottom:20px; }
+    body.embed { background:#f4f0f1; }
+    body.embed .bar { display:none; }
+    body.embed #doc .docx-wrapper { padding:12px 0; }
+    @media screen and (max-width: 860px) {
+      #doc .docx-wrapper > section.docx { zoom:.62; }
+    }
+    @media print {
+      @page { size:letter; margin:0; }
+      html, body { background:#fff; }
+      .bar, #state { display:none !important; }
+      #doc { overflow:visible; }
+      #doc .docx-wrapper { padding:0; background:#fff; display:block; }
+      #doc .docx-wrapper > section.docx { box-shadow:none; margin:0; zoom:1; page-break-after:always; }
+      #doc .docx-wrapper > section.docx:last-child { page-break-after:auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <h1 id="title">Official document<small id="sub">Loading…</small></h1>
+    <a class="ghost" id="downloadBtn" href="#" download>Download Word file</a>
+    <button class="primary" id="printBtn" type="button" disabled>Print</button>
+  </div>
+  <div id="state">Preparing the document…</div>
+  <div id="doc"></div>
+
+  <script src="/vendor/jszip/jszip.min.js"></script>
+  <script src="/vendor/docx-preview/docx-preview.min.js"></script>
+  <script>
+    (async () => {
+      // /staff/request/12/print or /captain/request/12/print
+      const [, role, , id] = location.pathname.split('/');
+      const params = new URLSearchParams(location.search);
+      const embed = params.has('embed');
+      document.body.classList.toggle('embed', embed);
+      const state = document.getElementById('state');
+      const fileUrl = `/api/${role}/requests/${id}/document.docx`;
+      document.getElementById('downloadBtn').href = `${fileUrl}?download=1`;
+
+      try {
+        const [infoRes, fileRes] = await Promise.all([
+          fetch(`/api/${role}/requests/${id}/document`),
+          fetch(fileUrl, { cache: 'no-store' }),
+        ]);
+        const info = infoRes.ok ? await infoRes.json() : {};
+        if (info.document_name) {
+          document.getElementById('title').firstChild.textContent = info.document_name;
+          document.title = `${info.document_name} — Print`;
+        }
+        if (!fileRes.ok) {
+          const err = await fileRes.json().catch(() => ({}));
+          throw new Error(err.error || 'The document could not be generated.');
+        }
+        const blob = await fileRes.blob();
+        await docx.renderAsync(blob, document.getElementById('doc'), null, {
+          className: 'docx', inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: true,
+          experimental: true, useBase64URL: true,
+        });
+        state.hidden = true;
+        const when = info.updated_at ? `Last edited ${new Date(info.updated_at).toLocaleString('en-PH')}` :
+          info.generated_at ? `Generated ${new Date(info.generated_at).toLocaleString('en-PH')}` : 'Ready to print';
+        document.getElementById('sub').textContent = when;
+        const btn = document.getElementById('printBtn');
+        btn.disabled = false;
+        btn.addEventListener('click', () => window.print());
+        if (params.has('print')) setTimeout(() => window.print(), 300);
+        // Let the staff page size the preview frame
+        if (embed && parent !== window) parent.postMessage({ type: 'doc-preview-height', height: document.documentElement.scrollHeight }, location.origin);
+      } catch (err) {
+        state.textContent = err.message || 'The document could not be loaded.';
+        document.getElementById('sub').textContent = 'Not available';
+        if (embed && parent !== window) parent.postMessage({ type: 'doc-preview-height', height: document.documentElement.scrollHeight }, location.origin);
+      }
+    })();
+  </script>
+</body>
+</html>

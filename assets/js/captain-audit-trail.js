@@ -8,6 +8,8 @@ const ACTION_LABELS = {
   CAPTAIN_APPROVE:  'Captain Approved',
   CAPTAIN_DECLINE:  'Captain Declined',
   STAFF_PROCESS:    'Staff Processed',
+  DOCUMENT_GENERATED: 'Document Generated',
+  DOCUMENT_EDITED:  'Document Edited',
 };
 function actionLabel(key) { return ACTION_LABELS[key] || escapeHtml(key || '-'); }
 function actionBadgeClass(key) {

@@ -119,6 +119,8 @@ const ACTION_LABELS = {
   CAPTAIN_DECISION: 'Reviewed by the Captain',
   CAPTAIN_APPROVE: 'Approved by the Captain',
   CAPTAIN_DECLINE: 'Declined by the Captain',
+  DOCUMENT_GENERATED: 'Official document generated',
+  DOCUMENT_EDITED: 'Document details edited',
   SET_RELEASE: 'Release date set',
   SET_RELEASE_DATE: 'Release date set',
   CLAIM: 'Marked as claimed',

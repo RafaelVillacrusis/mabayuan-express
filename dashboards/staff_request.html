@@ -19,6 +19,31 @@
   .rd-hours { margin-top:10px; padding:9px 12px; border-radius:10px; background:#eef6ff; border:1px solid #c9defa; color:#1e3a5f; font-size:12.5px; }
   #releaseTime { width:100%; }
   </style>
+  <style>
+  .doc-card[hidden], .doc-card [hidden] { display:none !important; }
+  .doc-card { margin-bottom:18px; }
+  .doc-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  .doc-head h3 { margin:0 0 4px; }
+  .doc-head p { margin:0; color:var(--muted); font-size:13px; }
+  .doc-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .doc-values { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-top:14px; }
+  .doc-group h4, .doc-group legend { font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; padding:0; }
+  .doc-group dl { margin:0; }
+  .doc-group dl > div { display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px solid var(--border, #eee); font-size:13.5px; }
+  .doc-group dt { color:var(--muted); }
+  .doc-group dd { margin:0; font-weight:600; text-align:right; word-break:break-word; }
+  .doc-blank { color:var(--muted); font-weight:400; font-style:italic; }
+  #docForm fieldset.doc-group { border:0; margin:16px 0 0; padding:0; }
+  .doc-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }
+  .doc-field.wide { grid-column:1 / -1; }
+  .doc-field .form-label { margin-top:0; }
+  .doc-field .bad { border-color:#dc2626; }
+  .doc-error { margin-top:12px; color:#b42318; font-size:13px; font-weight:600; }
+  .doc-saved { margin-top:12px; padding:8px 12px; border-radius:10px; background:#ecfdf3; border:1px solid #abefc6; color:#067647; font-size:13px; }
+  .doc-preview { margin-top:16px; border:1px solid var(--border, #eee); border-radius:12px; overflow:hidden; background:#f4f0f1; }
+  .doc-preview iframe { display:block; width:100%; height:900px; border:0; }
+  @media (max-width: 640px) { .doc-grid { grid-template-columns:1fr; } .doc-preview iframe { height:640px; } }
+  </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head><body class="rs-portal st-portal" data-page="request"><div class="page-shell"><header class="topbar rs-topbar">
@@ -57,7 +82,30 @@
   <li data-step="ready"><span class="dot">3</span>Ready for pickup<small id="pgReady">Set a release date</small></li>
   <li data-step="claimed"><span class="dot">4</span>Claimed<small>Picked up by resident</small></li>
 </ol>
-<div class="st-next" id="stNext" hidden></div><div class="two-col"><section><div class="info-card"><h3>Request Details</h3><div class="info-list"><div><span>Resident name</span><strong id="residentName">-</strong></div><div><span>Contact number</span><strong id="residentContact">-</strong></div><div><span>Transaction</span><strong id="requestTransaction">-</strong></div><div><span>Document</span><strong id="requestDocument">-</strong></div><div><span>Price</span><strong id="requestPrice">-</strong></div><div><span>Suggested Release</span><strong id="requestSuggested">-</strong></div><div><span>Current Release Date</span><strong id="requestRelease">-</strong></div><div><span>Status</span><strong id="requestStatus">-</strong></div></div></div><div class="info-card"><h3>Purpose</h3><p id="requestPurpose" style="margin:0;line-height:1.7">-</p></div><div class="info-card" id="validIdCard"><h3>Valid ID (from registration)</h3><div id="validIdBody"><p style="margin:0;color:var(--muted)">Loading…</p></div></div><div class="info-card"><h3>Request Slip</h3><a class="btn btn-small btn-ghost" id="printReportLink" target="_blank">🖨 Open request slip</a></div></section><section><div class="info-card"><h3>Set the Release Date</h3><form method="POST" id="releaseForm"><label class="form-label" for="releaseDateText">Release date <span style="font-weight:400;color:var(--muted)">(mm/dd/yy)</span></label><div class="rd-wrap"><input class="input" type="text" id="releaseDateText" inputmode="numeric" placeholder="mm/dd/yy" maxlength="8" autocomplete="off" aria-describedby="releaseDateHint"><button type="button" class="rd-cal" id="releaseDateCal" aria-label="Open calendar" title="Pick from a calendar">📅</button><input type="date" id="releaseDatePicker" class="rd-native" tabindex="-1" aria-hidden="true"><input type="hidden" name="release_date" id="releaseDateInput"></div><div class="rd-hint" id="releaseDateHint">Format: mm/dd/yy</div><label class="form-label" for="releaseTime" style="margin-top:14px;">Pick-up time</label><select class="select" id="releaseTime" name="release_time"></select><div class="rd-hours">🕗 Office hours: <strong>Monday to Friday, 8:00 AM – 4:30 PM</strong>. Weekends are not available.</div><label class="form-label" style="margin-top:14px;">Staff notes</label><textarea class="textarea" name="staff_notes" id="staffNotesRelease"></textarea><div class="button-row" style="justify-content:flex-end;margin-top:14px;"><button class="btn btn-small" id="releaseBtn">Save &amp; notify resident</button></div></form></div><div class="info-card"><h3>Mark as Claimed</h3><form method="POST" id="claimForm"><label class="form-label">Staff notes</label><textarea class="textarea" name="staff_notes" id="staffNotesClaim"></textarea><div class="button-row" style="justify-content:flex-end;margin-top:14px;"><button class="btn btn-small" id="claimBtn">Mark as claimed</button></div></form></div><div class="info-card"><h3>Request History</h3><ol id="logList" class="st-timeline"></ol></div></section></div></main></div><nav class="rs-bottom" aria-label="Quick navigation">
+<div class="st-next" id="stNext" hidden></div>
+<section class="info-card doc-card" id="docCard" hidden aria-labelledby="docCardTitle">
+  <div class="doc-head">
+    <div><h3 id="docCardTitle">Official document</h3><p id="docStatus">Loading…</p></div>
+    <div class="doc-actions" id="docActions" hidden>
+      <button type="button" class="btn btn-small btn-ghost" id="docEditBtn" hidden>Edit details</button>
+      <a class="btn btn-small btn-ghost" id="docDownloadBtn" href="#">Download Word file</a>
+      <a class="btn btn-small btn-ghost" id="docOpenBtn" href="#" target="_blank" rel="noopener">Open full view</a>
+      <a class="btn btn-small" id="docPrintBtn" href="#" target="_blank" rel="noopener">Print</a>
+    </div>
+  </div>
+  <div class="doc-saved" id="docSaved" role="status" hidden></div>
+  <div class="doc-values" id="docValues"></div>
+  <form id="docForm" hidden novalidate>
+    <div id="docFields"></div>
+    <div class="doc-error" id="docError" role="alert" hidden></div>
+    <div class="button-row" style="justify-content:flex-end;margin-top:14px;">
+      <button type="button" class="btn btn-small btn-ghost" id="docCancelBtn">Cancel</button>
+      <button type="submit" class="btn btn-small" id="docSaveBtn">Save changes</button>
+    </div>
+  </form>
+  <div class="doc-preview" id="docPreviewWrap" hidden><iframe id="docPreview" title="Document preview" loading="lazy"></iframe></div>
+</section>
+<div class="two-col"><section><div class="info-card"><h3>Request Details</h3><div class="info-list"><div><span>Resident name</span><strong id="residentName">-</strong></div><div><span>Contact number</span><strong id="residentContact">-</strong></div><div><span>Transaction</span><strong id="requestTransaction">-</strong></div><div><span>Document</span><strong id="requestDocument">-</strong></div><div><span>Price</span><strong id="requestPrice">-</strong></div><div><span>Suggested Release</span><strong id="requestSuggested">-</strong></div><div><span>Current Release Date</span><strong id="requestRelease">-</strong></div><div><span>Status</span><strong id="requestStatus">-</strong></div></div></div><div class="info-card"><h3>Purpose</h3><p id="requestPurpose" style="margin:0;line-height:1.7">-</p></div><div class="info-card" id="validIdCard"><h3>Valid ID (from registration)</h3><div id="validIdBody"><p style="margin:0;color:var(--muted)">Loading…</p></div></div><div class="info-card"><h3>Request Slip</h3><a class="btn btn-small btn-ghost" id="printReportLink" target="_blank">🖨 Open request slip</a></div></section><section><div class="info-card"><h3>Set the Release Date</h3><form method="POST" id="releaseForm"><label class="form-label" for="releaseDateText">Release date <span style="font-weight:400;color:var(--muted)">(mm/dd/yy)</span></label><div class="rd-wrap"><input class="input" type="text" id="releaseDateText" inputmode="numeric" placeholder="mm/dd/yy" maxlength="8" autocomplete="off" aria-describedby="releaseDateHint"><button type="button" class="rd-cal" id="releaseDateCal" aria-label="Open calendar" title="Pick from a calendar">📅</button><input type="date" id="releaseDatePicker" class="rd-native" tabindex="-1" aria-hidden="true"><input type="hidden" name="release_date" id="releaseDateInput"></div><div class="rd-hint" id="releaseDateHint">Format: mm/dd/yy</div><label class="form-label" for="releaseTime" style="margin-top:14px;">Pick-up time</label><select class="select" id="releaseTime" name="release_time"></select><div class="rd-hours">🕗 Office hours: <strong>Monday to Friday, 8:00 AM – 4:30 PM</strong>. Weekends are not available.</div><label class="form-label" style="margin-top:14px;">Staff notes</label><textarea class="textarea" name="staff_notes" id="staffNotesRelease"></textarea><div class="button-row" style="justify-content:flex-end;margin-top:14px;"><button class="btn btn-small" id="releaseBtn">Save &amp; notify resident</button></div></form></div><div class="info-card"><h3>Mark as Claimed</h3><form method="POST" id="claimForm"><label class="form-label">Staff notes</label><textarea class="textarea" name="staff_notes" id="staffNotesClaim"></textarea><div class="button-row" style="justify-content:flex-end;margin-top:14px;"><button class="btn btn-small" id="claimBtn">Mark as claimed</button></div></form></div><div class="info-card"><h3>Request History</h3><ol id="logList" class="st-timeline"></ol></div></section></div></main></div><nav class="rs-bottom" aria-label="Quick navigation">
     <a href="/staff/dashboard" data-nav="dashboard"><span class="rs-ico" aria-hidden="true">🏠</span>Home</a>
     <a href="/staff/residents" data-nav="residents"><span class="rs-ico" aria-hidden="true">👥</span>Residents</a>
     <a href="/staff/report" data-nav="report"><span class="rs-ico" aria-hidden="true">📊</span>Reports</a>
@@ -68,4 +116,5 @@
   <script src="/assets/js/live.js?v=1"></script>
 <script src="/assets/js/staff-shell.js"></script>
 <script src="/assets/js/delete-modal.js"></script>
-<script src="/assets/js/staff-request.js?v=6"></script></body></html>
+<script src="/assets/js/staff-request.js?v=6"></script>
+<script src="/assets/js/request-document-card.js?v=1"></script></body></html>

@@ -5,6 +5,8 @@ const ACTION_LABELS = {
   CREATE: 'Request submitted',
   CAPTAIN_APPROVE: 'Approved by the Captain',
   CAPTAIN_DECLINE: 'Declined by the Captain',
+  DOCUMENT_GENERATED: 'Official document generated',
+  DOCUMENT_EDITED: 'Document details edited',
   CAPTAIN_DECISION: 'Reviewed by the Captain',
   SET_RELEASE_DATE: 'Release date set',
   MARK_CLAIMED: 'Marked as claimed',

@@ -214,6 +214,9 @@ async function getRequestById(requestId) {
       r.staff_notes,
       r.processed_by,
       r.claimed_at,
+      r.document_fields,
+      r.document_generated_at,
+      r.document_updated_at,
       r.created_at,
       r.updated_at,
       res.last_name || ', ' || res.first_name AS resident_name,
@@ -227,7 +230,8 @@ async function getRequestById(requestId) {
       r.valid_id_type,
       (r.valid_id_path IS NOT NULL AND r.valid_id_path NOT LIKE 'missing:%') AS has_valid_id,
       res.phone_number,
-      res.address
+      res.address,
+      res.birth_date
     FROM requests r
     JOIN residents res ON res.resident_id = r.resident_id
     WHERE r.request_id = $1
