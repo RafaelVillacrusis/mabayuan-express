@@ -63,78 +63,219 @@
 
       <section class="services-section">
         <h2 class="section-title mx-section-title">Documents</h2>
-        <div class="svc-card">
-          <label class="svc-label" for="svcSelect">Available documents</label>
-          <div class="svc-select-wrap">
-            <select id="svcSelect" class="svc-select" aria-describedby="svcDetails">
-              <option value="">Loading documents…</option>
-            </select>
-          </div>
-          <div class="svc-details" id="svcDetails" aria-live="polite" hidden>
-            <p class="svc-desc" id="svcDesc"></p>
-            <div class="svc-meta">
-              <div><span>Fee</span><strong id="svcFee"></strong></div>
-              <div><span>Processing</span><strong id="svcDays"></strong></div>
-            </div>
-            <a class="btn svc-btn" id="svcRequest" href="/resident/request">Request this document</a>
-          </div>
+        <div class="services-grid" id="servicesGrid" aria-live="polite">
+          <div class="service-chip"><span class="chip-label">Loading documents…</span></div>
         </div>
         <script>
           (function () {
-            var docs = [];
+            var ICONS = [['clearance','📄'],['residency','🏠'],['living together','💞'],['guardianship','👨‍👧'],['vehicle','🚗'],['closure','🏪'],
+                         ['indigency','🤝'],['low-income','💰'],['jobseeker','💼'],['endorsement','📝'],['lot','🗺️']];
+            function icon(name) { var n = name.toLowerCase(); for (var i = 0; i < ICONS.length; i++) if (n.indexOf(ICONS[i][0]) > -1) return ICONS[i][1]; return '📄'; }
             function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-            function show() {
-              var sel = document.getElementById('svcSelect');
-              var d = docs.filter(function (x) { return String(x.document_id) === sel.value; })[0];
-              var box = document.getElementById('svcDetails');
-              box.hidden = !d;
-              if (!d) return;
-              var days = Number(d.processing_days);
-              document.getElementById('svcDesc').textContent = d.description || 'Issued by the Office of the Barangay Secretary.';
-              document.getElementById('svcFee').textContent = Number(d.price) > 0 ? '₱' + Number(d.price).toFixed(2) : 'Free';
-              document.getElementById('svcDays').textContent = days > 0 ? days + ' working day' + (days === 1 ? '' : 's') : 'Same day';
-              document.getElementById('svcRequest').href = '/resident/request?document=' + encodeURIComponent(d.document_id);
-            }
-            function render(list) {
-              docs = list || [];
-              var sel = document.getElementById('svcSelect');
-              var keep = sel.value;
-              sel.innerHTML = docs.length
-                ? '<option value="">Select a document…</option>' + docs.map(function (d) { return '<option value="' + esc(d.document_id) + '">' + esc(d.document_name) + '</option>'; }).join('')
-                : '<option value="">Please visit the Barangay Hall.</option>';
-              if (keep && docs.some(function (d) { return String(d.document_id) === keep; })) sel.value = keep;
-              show();
+            function render(docs) {
+              var grid = document.getElementById('servicesGrid');
+              if (!docs.length) { grid.innerHTML = '<div class="service-chip"><span class="chip-label">Please visit the Barangay Hall.</span></div>'; return; }
+              grid.innerHTML = docs.map(function (d) {
+                var fee = Number(d.price) > 0 ? '₱' + Number(d.price).toFixed(2) : 'Free';
+                var days = Number(d.processing_days) > 0 ? d.processing_days + ' working day' + (Number(d.processing_days) === 1 ? '' : 's') : 'Same day';
+                return '<div class="scw" onclick="toggleDoc(this)">' +
+                  '<div class="service-chip"><span class="chip-icon">' + icon(d.document_name) + '</span><span class="chip-label">' + esc(d.document_name) + '</span><span class="chip-arrow">›</span></div>' +
+                  '<div class="doc-preview"><div class="doc-preview-inner">' +
+                    '<div class="doc-header"><div class="doc-seal"><img src="/assets/img/logo-96.png" alt="" width="34" height="34"></div><div>' +
+                      '<div class="doc-office">Republic of the Philippines</div><div class="doc-office">Barangay Mabayuan · Olongapo City</div>' +
+                      '<div class="doc-title">' + esc(d.document_name).toUpperCase() + '</div></div></div>' +
+                    '<div class="doc-body"><p>' + esc(d.description || 'Issued by the Office of the Barangay Secretary.') + '</p></div>' +
+                    '<div class="doc-footer"><div class="doc-badge">' + fee + ' · ' + days + '</div></div>' +
+                  '</div></div></div>';
+              }).join('');
             }
             function load() { return fetch('/api/public/documents').then(function (r) { return r.ok ? r.json() : []; }).then(render).catch(function () {}); }
-            function init() {
-              document.getElementById('svcSelect').addEventListener('change', show);
-              load();
-              if (window.mxLive) mxLive.on(load, { events: ['public:refresh'] });
-            }
-            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
+            document.addEventListener('DOMContentLoaded', function () { if (window.mxLive) mxLive.on(load, { events: ['public:refresh'] }); });
           })();
         </script>
       </section>
 
       <style>
-        /* ── Documents dropdown ── */
+        /* ── Services section ── */
         .services-section { margin: 0 0 2rem; }
-        .svc-card { max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid var(--border, #e4d6d8); border-radius: 16px; padding: 20px 22px; box-shadow: 0 4px 14px rgba(0,0,0,.04); }
-        .svc-label { display: block; font-size: 0.85rem; font-weight: 600; color: #5b4648; margin-bottom: 8px; }
-        .svc-select-wrap { position: relative; }
-        .svc-select-wrap::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid #a64d57; border-bottom: 2px solid #a64d57; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
-        .svc-select { width: 100%; box-sizing: border-box; appearance: none; -webkit-appearance: none; font: inherit; font-size: 0.95rem; font-weight: 600; color: #2b1a1c; background: #fff; border: 1.5px solid var(--border, #e4d6d8); border-radius: 12px; padding: 13px 44px 13px 14px; cursor: pointer; }
-        .svc-select:focus { outline: none; border-color: var(--primary, #a64d57); box-shadow: 0 0 0 3px rgba(166,77,87,.15); }
-        .svc-details[hidden] { display: none; }
-        .svc-details { margin-top: 16px; }
-        .svc-desc { margin: 0 0 14px; color: #3d2427; font-size: 0.92rem; line-height: 1.6; }
-        .svc-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-        .svc-meta div { background: #fbf6f7; border: 1px solid #f0e0e2; border-radius: 12px; padding: 10px 12px; }
-        .svc-meta span { display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #8a7a7c; }
-        .svc-meta strong { display: block; margin-top: 2px; font-size: 1rem; color: #2b1a1c; }
-        .svc-btn { display: inline-block; text-decoration: none; }
-        @media (max-width: 480px) { .svc-card { padding: 16px; } .svc-btn { display: block; text-align: center; } }
+
+        .services-hint {
+          text-align: center;
+          color: #736a6b;
+          font-size: 0.85rem;
+          margin: -0.3rem 0 1.2rem;
+        }
+
+        /* 4-col on desktop, 2-col on tablet, 1-col on mobile */
+        .services-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 12px;
+          margin: 0;
+        }
+        @media (max-width: 860px) {
+          .services-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) {
+          .services-grid { grid-template-columns: 1fr; gap: 8px; }
+          .services-hint::before { content: "Tap"; }
+          .services-hint { font-size: 0.82rem; }
+        }
+
+        /* ── Chip wrapper ── */
+        .scw {
+          position: relative;
+          cursor: pointer;
+          /* On desktop: hover triggers via CSS */
+        }
+
+        /* ── Chip button ── */
+        .service-chip {
+          display: flex;
+          align-items: center;
+          gap: 0.45rem;
+          background: #fff;
+          border: 1.5px solid var(--border, #e4d6d8);
+          border-radius: 14px;
+          padding: 14px 14px;
+          box-shadow: 0 4px 12px rgba(0,0,0,.04);
+          transition: transform 0.22s cubic-bezier(0.4,0,0.2,1),
+                      box-shadow 0.22s ease,
+                      border-color 0.22s ease,
+                      background 0.22s ease;
+          width: 100%;
+          box-sizing: border-box;
+          user-select: none;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .chip-icon { font-size: 1.1rem; flex-shrink: 0; }
+        .chip-label { flex: 1; font-size: 0.9rem; font-weight: 600; color: #2b1a1c; text-align: left; line-height: 1.3; }
+        .chip-arrow {
+          font-size: 1.1rem;
+          color: #a64d57;
+          font-weight: 700;
+          transition: transform 0.22s ease;
+          flex-shrink: 0;
+        }
+
+        /* Active / open state */
+        .scw.open .service-chip,
+        .scw:hover .service-chip {
+          transform: translateY(-4px) scale(1.02);
+          box-shadow: 0 12px 28px rgba(139,61,70,.15);
+          border-color: var(--primary, #a64d57);
+          background: #fdf3f4;
+        }
+        .scw.open .chip-arrow { transform: rotate(90deg); }
+
+        /* ── Floating preview (desktop hover) ── */
+        .doc-preview {
+          position: absolute;
+          bottom: calc(100% + 12px);
+          left: 50%;
+          transform: translateX(-50%) translateY(10px);
+          width: 280px;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.4,0,0.2,1);
+          z-index: 999;
+          filter: drop-shadow(0 10px 28px rgba(68,29,34,.2));
+        }
+        .doc-preview::after {
+          content: '';
+          position: absolute;
+          top: 100%; left: 50%;
+          transform: translateX(-50%);
+          border: 8px solid transparent;
+          border-top-color: #fff;
+        }
+
+        /* Desktop: show on hover */
+        @media (hover: hover) {
+          .scw:hover .doc-preview {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0);
+          }
+        }
+
+        /* Mobile: inline expand (not floating) */
+        @media (hover: none), (max-width: 600px) {
+          .doc-preview {
+            position: static;
+            transform: none !important;
+            width: 100%;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            filter: none;
+            transition: opacity 0.25s ease, max-height 0.35s cubic-bezier(0.4,0,0.2,1);
+            pointer-events: none;
+            margin-top: 0;
+          }
+          .doc-preview::after { display: none; }
+          .scw.open .doc-preview {
+            opacity: 1;
+            max-height: 500px;
+            pointer-events: auto;
+            margin-top: 6px;
+          }
+        }
+
+        /* ── Preview card inner ── */
+        .doc-preview-inner {
+          background: #fff;
+          border: 1.5px solid #e8d5d7;
+          border-radius: 14px;
+          padding: 1rem 1.1rem 0.9rem;
+          font-size: 0.78rem;
+          color: #2b1a1c;
+          line-height: 1.55;
+        }
+        .doc-header {
+          display: flex;
+          align-items: center;
+          gap: 0.6rem;
+          border-bottom: 1.5px solid #f0e0e2;
+          padding-bottom: 0.6rem;
+          margin-bottom: 0.65rem;
+        }
+        .doc-seal { font-size: 1.8rem; flex-shrink: 0; }
+        .doc-office { font-size: 0.67rem; color: #736a6b; line-height: 1.3; }
+        .doc-title { font-weight: 800; font-size: 0.78rem; color: #8b2131; letter-spacing: 0.03em; margin-top: 2px; }
+        .doc-body { color: #3d2427; margin-bottom: 0.65rem; }
+        .doc-body p { margin: 0 0 0.4rem; }
+        .doc-body strong { color: #2b1a1c; font-weight: 700; }
+        .doc-footer {
+          border-top: 1.5px solid #f0e0e2;
+          padding-top: 0.55rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.35rem;
+        }
+        .doc-sig-line {
+          font-size: 0.72rem; font-weight: 700; color: #8b2131;
+          text-align: center; border-top: 1px solid #ccc;
+          padding-top: 0.3rem; margin: 0 1.5rem;
+        }
+        .doc-badge {
+          font-size: 0.68rem; color: #4a7a4a;
+          background: #f0faf0; border: 1px solid #c8e6c8;
+          border-radius: 6px; padding: 3px 7px; text-align: center;
+        }
       </style>
+
+      <script>
+        function toggleDoc(el) {
+          // Only toggle on touch/mobile (no hover support)
+          if (window.matchMedia('(hover: hover)').matches && window.innerWidth > 600) return;
+          const isOpen = el.classList.contains('open');
+          // Close all others
+          document.querySelectorAll('.scw.open').forEach(function(c) { c.classList.remove('open'); });
+          if (!isOpen) el.classList.add('open');
+        }
+      </script>
 
       <!-- Philippine Holidays Calendar -->
       <section id="ph-holidays-section" class="lp-board">
