@@ -63,125 +63,37 @@
 
       <section class="services-section">
         <h2 class="section-title mx-section-title">Documents</h2>
-        <div class="services-grid">
-
-          <!-- Barangay Clearance -->
-          <div class="scw" onclick="toggleDoc(this)">
-            <div class="service-chip">
-              <span class="chip-icon">📄</span>
-              <span class="chip-label">Barangay Clearance</span>
-              <span class="chip-arrow">›</span>
-            </div>
-            <div class="doc-preview">
-              <div class="doc-preview-inner">
-                <div class="doc-header">
-                  <div class="doc-seal">🏛️</div>
-                  <div>
-                    <div class="doc-office">Republic of the Philippines</div>
-                    <div class="doc-office">Barangay Mabayuan</div>
-                    <div class="doc-title">BARANGAY CLEARANCE</div>
-                  </div>
-                </div>
-                <div class="doc-body">
-                  <p>This is to certify that <strong>Juan dela Cruz</strong>, of legal age, Filipino, and a resident of <strong>Barangay Mabayuan</strong>, is known to be a person of good moral character and has no derogatory record in this barangay.</p>
-                  <p>Issued this <strong>4th day of May, 2025</strong> at Barangay Mabayuan.</p>
-                </div>
-                <div class="doc-footer">
-                  <div class="doc-sig-line">Punong Barangay</div>
-                  <div class="doc-badge">✅ For local employment, NBI, and government transactions</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Certificate of Residency -->
-          <div class="scw" onclick="toggleDoc(this)">
-            <div class="service-chip">
-              <span class="chip-icon">🏠</span>
-              <span class="chip-label">Certificate of Residency</span>
-              <span class="chip-arrow">›</span>
-            </div>
-            <div class="doc-preview">
-              <div class="doc-preview-inner">
-                <div class="doc-header">
-                  <div class="doc-seal">🏛️</div>
-                  <div>
-                    <div class="doc-office">Republic of the Philippines</div>
-                    <div class="doc-office">Barangay Mabayuan</div>
-                    <div class="doc-title">CERTIFICATE OF RESIDENCY</div>
-                  </div>
-                </div>
-                <div class="doc-body">
-                  <p>This is to certify that <strong>Maria Santos</strong> is a bonafide resident of <strong>Barangay Mabayuan</strong> for <strong>5 years</strong> and her address is duly recorded in the barangay records.</p>
-                  <p>Issued upon request of the above-named person for whatever legal purpose it may serve.</p>
-                </div>
-                <div class="doc-footer">
-                  <div class="doc-sig-line">Punong Barangay</div>
-                  <div class="doc-badge">✅ For school enrollment, bank accounts & utilities</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Certificate of Indigency -->
-          <div class="scw" onclick="toggleDoc(this)">
-            <div class="service-chip">
-              <span class="chip-icon">🤝</span>
-              <span class="chip-label">Certificate of Indigency</span>
-              <span class="chip-arrow">›</span>
-            </div>
-            <div class="doc-preview">
-              <div class="doc-preview-inner">
-                <div class="doc-header">
-                  <div class="doc-seal">🏛️</div>
-                  <div>
-                    <div class="doc-office">Republic of the Philippines</div>
-                    <div class="doc-office">Barangay Mabayuan</div>
-                    <div class="doc-title">CERTIFICATE OF INDIGENCY</div>
-                  </div>
-                </div>
-                <div class="doc-body">
-                  <p>This is to certify that <strong>Pedro Reyes</strong> and his family are classified as <strong>indigent residents</strong> of Barangay Mabayuan, belonging to the low-income sector of the community.</p>
-                  <p>Issued for purposes of availing government assistance and medical benefits.</p>
-                </div>
-                <div class="doc-footer">
-                  <div class="doc-sig-line">Punong Barangay</div>
-                  <div class="doc-badge">✅ For medical, legal aid & scholarship assistance</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Business Permit -->
-          <div class="scw" onclick="toggleDoc(this)">
-            <div class="service-chip">
-              <span class="chip-icon">🏪</span>
-              <span class="chip-label">Business Permit</span>
-              <span class="chip-arrow">›</span>
-            </div>
-            <div class="doc-preview">
-              <div class="doc-preview-inner">
-                <div class="doc-header">
-                  <div class="doc-seal">🏛️</div>
-                  <div>
-                    <div class="doc-office">Republic of the Philippines</div>
-                    <div class="doc-office">Barangay Mabayuan</div>
-                    <div class="doc-title">BARANGAY BUSINESS PERMIT</div>
-                  </div>
-                </div>
-                <div class="doc-body">
-                  <p>This is to certify that <strong>Santos Sari-Sari Store</strong>, owned and operated by <strong>Ana Santos</strong>, located at <strong>Blk 3 Lot 5, Barangay Mabayuan</strong>, is hereby granted permission to operate within the barangay.</p>
-                  <p>Valid for the current calendar year. Subject to renewal every January.</p>
-                </div>
-                <div class="doc-footer">
-                  <div class="doc-sig-line">Punong Barangay</div>
-                  <div class="doc-badge">✅ Required before applying for Mayor's business permit</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
+        <div class="services-grid" id="servicesGrid" aria-live="polite">
+          <div class="service-chip"><span class="chip-label">Loading documents…</span></div>
         </div>
+        <script>
+          (function () {
+            var ICONS = [['clearance','📄'],['residency','🏠'],['living together','💞'],['guardianship','👨‍👧'],['vehicle','🚗'],['closure','🏪'],
+                         ['indigency','🤝'],['low-income','💰'],['jobseeker','💼'],['endorsement','📝'],['lot','🗺️']];
+            function icon(name) { var n = name.toLowerCase(); for (var i = 0; i < ICONS.length; i++) if (n.indexOf(ICONS[i][0]) > -1) return ICONS[i][1]; return '📄'; }
+            function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+            function render(docs) {
+              var grid = document.getElementById('servicesGrid');
+              if (!docs.length) { grid.innerHTML = '<div class="service-chip"><span class="chip-label">Please visit the Barangay Hall.</span></div>'; return; }
+              grid.innerHTML = docs.map(function (d) {
+                var fee = Number(d.price) > 0 ? '₱' + Number(d.price).toFixed(2) : 'Free';
+                var days = Number(d.processing_days) > 0 ? d.processing_days + ' working day' + (Number(d.processing_days) === 1 ? '' : 's') : 'Same day';
+                return '<div class="scw" onclick="toggleDoc(this)">' +
+                  '<div class="service-chip"><span class="chip-icon">' + icon(d.document_name) + '</span><span class="chip-label">' + esc(d.document_name) + '</span><span class="chip-arrow">›</span></div>' +
+                  '<div class="doc-preview"><div class="doc-preview-inner">' +
+                    '<div class="doc-header"><div class="doc-seal"><img src="/assets/img/logo-96.png" alt="" width="34" height="34"></div><div>' +
+                      '<div class="doc-office">Republic of the Philippines</div><div class="doc-office">Barangay Mabayuan · Olongapo City</div>' +
+                      '<div class="doc-title">' + esc(d.document_name).toUpperCase() + '</div></div></div>' +
+                    '<div class="doc-body"><p>' + esc(d.description || 'Issued by the Office of the Barangay Secretary.') + '</p></div>' +
+                    '<div class="doc-footer"><div class="doc-badge">' + fee + ' · ' + days + '</div></div>' +
+                  '</div></div></div>';
+              }).join('');
+            }
+            function load() { return fetch('/api/public/documents').then(function (r) { return r.ok ? r.json() : []; }).then(render).catch(function () {}); }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
+            document.addEventListener('DOMContentLoaded', function () { if (window.mxLive) mxLive.on(load, { events: ['public:refresh'] }); });
+          })();
+        </script>
       </section>
 
       <style>
