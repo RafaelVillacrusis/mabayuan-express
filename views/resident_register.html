@@ -208,7 +208,7 @@
       .rg-actions #nextBtn, .rg-actions #submitBtn { min-width:0; flex:1; }
     }
   </style>
-  <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
+  <link rel="stylesheet" href="/assets/css/theme.css?v=6" />
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body class="no-footer">
@@ -266,7 +266,7 @@
         <p>For questions or concerns, please visit the Barangay Mabayuan Hall or contact the barangay secretary during office hours.</p>
       </div>
       <div class="tc-modal-foot">
-        <button class="btn" style="flex:1" onclick="acceptTerms()">✓ I Agree to the Terms</button>
+        <button class="btn" style="flex:1" onclick="acceptTerms()">I Agree to the Terms</button>
         <button class="btn btn-ghost" style="flex:1" onclick="closeTCModal()">Close</button>
       </div>
     </div>
@@ -317,9 +317,9 @@
           <details class="rg-need-m">
             <summary>What you'll need</summary>
             <ul>
-              <li>🪪 A clear photo of a valid government ID</li>
-              <li>📄 Your Barangay Certificate of Residency</li>
-              <li>✉️ An email you can open · 📱 a PH mobile number</li>
+              <li>A clear photo of a valid government ID</li>
+              <li>Your Barangay Certificate of Residency</li>
+              <li>An email you can open · 📱 a PH mobile number</li>
             </ul>
           </details>
 
@@ -359,8 +359,8 @@
                 <div>
                   <span class="form-label" id="genderLabel">Gender <span class="rg-req">*</span></span>
                   <div class="rg-gender" role="radiogroup" aria-labelledby="genderLabel" onchange="this.classList.remove('rg-invalid')">
-                    <label><input type="radio" name="gender" value="Male"><span>♂ Male</span></label>
-                    <label><input type="radio" name="gender" value="Female"><span>♀ Female</span></label>
+                    <label><input type="radio" name="gender" value="Male"><span>Male</span></label>
+                    <label><input type="radio" name="gender" value="Female"><span>Female</span></label>
                     <label><input type="radio" name="gender" value="Prefer not to say"><span>Prefer not to say</span></label>
                   </div>
                 </div>
@@ -495,7 +495,7 @@
     </main>
   </div>
 
-  <script src="/assets/js/common.js?v=10"></script>
+  <script src="/assets/js/common.js?v=11"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -694,7 +694,7 @@
     function checkMatch() {
       const a = $('pwField').value, b = $('cpwField').value, hint = $('matchHint');
       if (!b) { hint.textContent = ''; return; }
-      hint.textContent = a === b ? '✓ Passwords match' : '✗ Passwords do not match yet';
+      hint.textContent = a === b ? 'Passwords match' : 'Passwords do not match yet';
       hint.style.color = a === b ? '#16a34a' : '#dc2626';
     }
     $('cpwField').addEventListener('input', checkMatch);
@@ -777,7 +777,7 @@
         hint.textContent = `You are ${age} — you need to be 18 or older to register.`;
       } else {
         hint.style.cssText = 'display:block;color:#16a34a;font-size:12px;margin-top:3px;font-weight:600;';
-        hint.textContent = `✓ Age verified — ${age} years old`;
+        hint.textContent = `Age verified — ${age} years old`;
       }
     }
     birthField.addEventListener('change', validateAge);

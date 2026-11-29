@@ -186,7 +186,7 @@
     const note = $('reportNote');
     note.className = ok ? 'ai-note ok' : 'ai-note';
     note.innerHTML = ok
-      ? '✅ <strong>Figures are exact:</strong> calculated directly from the records. The overview, observations, and recommendations were written by AI, so review them before use.'
+      ? '<strong>Figures are exact:</strong> calculated directly from the records. The overview, observations, and recommendations were written by AI, so review them before use.'
       : `ℹ️ <strong>Figures are exact:</strong> calculated directly from the records. ${escapeHtml(message || '')}`;
   }
   async function loadCommentary(key, originalReport) {
@@ -203,7 +203,7 @@
       } else {
         // the user already edited the report — don't overwrite their changes
         note.className = 'ai-note ok';
-        note.innerHTML = '✨ <strong>AI commentary is ready.</strong> You have edited the report, so it was not replaced automatically. <button type="button" class="btn btn-small" id="insertAi" style="margin-left:6px">Replace with AI version</button>';
+        note.innerHTML = '<strong>AI commentary is ready.</strong> You have edited the report, so it was not replaced automatically. <button type="button" class="btn btn-small" id="insertAi" style="margin-left:6px">Replace with AI version</button>';
         $('insertAi').addEventListener('click', () => { showReport(data); setAiNote(true); });
       }
     } catch (err) {
@@ -243,7 +243,7 @@
       const note = $('reportNote');
       if (type === 'announcement') {
         note.className = 'ai-note';
-        note.innerHTML = '⚠️ <strong>AI-generated draft.</strong> Check the details and fill in any [PLACEHOLDERS] before posting it.';
+        note.innerHTML = '<strong>AI-generated draft.</strong> Check the details and fill in any [PLACEHOLDERS] before posting it.';
       } else if (data.ai_used) {
         setAiNote(true);
       } else if (data.commentary_key) {

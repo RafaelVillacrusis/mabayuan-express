@@ -167,7 +167,7 @@
     /* Pending approval pill */
     .status-pending { background: #fff1d8; color: #8a5a00; }
   </style>
-  <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
+  <link rel="stylesheet" href="/assets/css/theme.css?v=6" />
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body class="no-footer rs-portal" data-page="dashboard">
@@ -225,7 +225,7 @@
           <a href="/resident/dashboard">My dashboard</a>
           <a href="/resident/request">Request a document</a>
           <a href="/help/faq">Help &amp; FAQ</a>
-          <form action="/auth/logout" method="POST"><button class="rs-logout" type="submit">↪ Log out</button></form>
+          <form action="/auth/logout" method="POST"><button class="rs-logout" type="submit">Log out</button></form>
         </div>
       </div>
     </header>
@@ -236,13 +236,13 @@
           <h1>Hello, <span id="residentName">Resident</span></h1>
           <div class="rd-hero-actions">
             <a class="rd-btn-light" href="/resident/request">+ Request a document</a>
-            <button type="button" class="rd-btn-outline" onclick="window.mxOpenAiChat && window.mxOpenAiChat()">💬 Ask the assistant</button>
+            <button type="button" class="rd-btn-outline" onclick="window.mxOpenAiChat && window.mxOpenAiChat()">Ask the assistant</button>
           </div>
         </div>
         <div class="notif-wrap">
           <button type="button" class="icon-button" id="notifButton">🔔 <span class="notif-badge" id="notifCount">0</span></button>
           <div class="notif-dropdown" id="notifDropdown">
-            <button class="notif-close-btn" style="width:100%;padding:10px;background:#fdf6f7;border:1px solid #f0e4e5;border-radius:10px;color:var(--primary);font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px;text-align:center" onclick="closeNotif()">✕ Close</button>
+            <button class="notif-close-btn" style="width:100%;padding:10px;background:#fdf6f7;border:1px solid #f0e4e5;border-radius:10px;color:var(--primary);font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px;text-align:center" onclick="closeNotif()">Close</button>
             <div id="notifList"></div></div>
         </div>
       </section>
@@ -256,7 +256,7 @@
             <div style="font-weight:700;color:#7a5c00;margin-bottom:4px;">Your Valid ID needs to be re-uploaded</div>
             <div style="font-size:0.87rem;color:#7a5c00;margin-bottom:10px;">Your previously uploaded ID was lost due to a server update. Please re-upload your valid ID so staff can verify your account.</div>
             <label style="display:inline-block;cursor:pointer;">
-              <span id="reuploadBtn" style="background:#d4a843;color:#fff;border-radius:8px;padding:7px 16px;font-size:0.85rem;font-weight:700;cursor:pointer;">📎 Upload Valid ID</span>
+              <span id="reuploadBtn" style="background:#d4a843;color:#fff;border-radius:8px;padding:7px 16px;font-size:0.85rem;font-weight:700;cursor:pointer;">Upload Valid ID</span>
               <input type="file" id="reuploadFile" accept="image/*,.pdf" style="display:none;" onchange="submitReupload(this)" />
             </label>
             <span id="reuploadStatus" style="margin-left:10px;font-size:0.83rem;color:#7a5c00;"></span>
@@ -328,7 +328,7 @@
     <button type="button" data-nav="assistant"><span class="rs-ico" aria-hidden="true">💬</span>Assistant</button>
   </nav>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/assets/js/common.js?v=10"></script>
+  <script src="/assets/js/common.js?v=11"></script>
   <script src="/assets/js/live.js?v=1"></script>
   <script src="/assets/js/resident-shell.js"></script>
   <script src="/assets/js/ai-chat.js" defer></script>
@@ -369,7 +369,7 @@
       const foot = document.getElementById('detailsFoot');
       if (isPending) {
         foot.innerHTML = `
-          <button class="btn-delete" onclick="deleteRequest(${d.request_id})">🗑 Delete Request</button>
+          <button class="btn-delete" onclick="deleteRequest(${d.request_id})">Delete Request</button>
           <button class="btn-view" onclick="closeDetails()" style="margin-left:auto">Close</button>
         `;
       } else {
@@ -409,7 +409,7 @@
         await loadResidentStats();
         await loadResidentRequests();
         const msg = document.getElementById('pageMessage');
-        msg.textContent = '✓ Request deleted successfully.';
+        msg.textContent = 'Request deleted successfully.';
         msg.style.display = 'block';
         setTimeout(() => { msg.style.display = 'none'; }, 4000);
       } else {
@@ -464,14 +464,14 @@ async function submitReupload(input) {
       statusEl.textContent = '';
       // Show success message
       const msg = document.getElementById('pageMessage');
-      msg.textContent = '✅ Valid ID re-uploaded successfully. Thank you!';
+      msg.textContent = 'Valid ID re-uploaded successfully. Thank you!';
       msg.style.cssText = 'background:#e6f9ee;color:#1a7a3c;border:1px solid #a3d9b1;border-radius:10px;padding:10px 16px;margin-bottom:1rem;font-weight:600;';
       setTimeout(() => { msg.textContent = ''; msg.style.cssText = ''; }, 5000);
     } else {
       statusEl.textContent = '❌ ' + (data.error || 'Upload failed. Try again.');
     }
   } catch (err) {
-    statusEl.textContent = '❌ Upload failed. Please try again.';
+    statusEl.textContent = 'Upload failed. Please try again.';
   }
 }
 </script>

@@ -19,7 +19,7 @@ const {
 const { getFilteredAuditLogs, createAuditLog } = require('../actions/audit.actions');
 const { sendRequestApprovedEmail, sendRequestDeclinedEmail } = require('../actions/email.actions');
 
-const { sendStoredFile, FILE_NOT_FOUND_PAGE, uploadToStorage, removeFromStorage } = require('../actions/upload.actions');
+const { sendStoredFile, sendRequestValidId, FILE_NOT_FOUND_PAGE, uploadToStorage, removeFromStorage } = require('../actions/upload.actions');
 const multer = require('multer');
 const announcementUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } }).single('image');
 const ANNOUNCEMENT_IMAGE_MIME = /^image\/(jpeg|png|webp|gif)$/;
@@ -71,8 +71,7 @@ router.get('/api/captain/requests/:id', requireRole('captain'), async (req, res)
 // Valid ID the resident uploaded with this request
 router.get('/api/captain/requests/:id/valid-id', requireRole('captain'), async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT valid_id_path FROM requests WHERE request_id = $1 LIMIT 1', [req.params.id]);
-    if (!rows.length || !(await sendStoredFile(res, rows[0].valid_id_path))) res.status(404).send(FILE_NOT_FOUND_PAGE);
+    if (!(await sendRequestValidId(res, req.params.id))) res.status(404).send(FILE_NOT_FOUND_PAGE);
   } catch (err) {
     console.error('Request valid ID error:', err);
     if (!res.headersSent) res.status(500).send('Could not load the valid ID.');

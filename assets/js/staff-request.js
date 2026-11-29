@@ -101,9 +101,9 @@ function renderRequestHeader(req) {
 
   const next = document.getElementById('stNext');
   const msgs = {
-    'Approved': ['📅 Next step: set the release date', 'Pick a date below. The resident will be emailed that their document is ready for pickup.'],
-    'Ready for Pickup': ['✅ Next step: mark as claimed when picked up', `The resident can pick up the document${req.release_date ? ' on ' + formatReleaseWhen(req.release_date, req.release_time) : ''} (office hours: ${OFFICE_HOURS_LABEL}). Mark it as claimed once they have it.`],
-    'Claimed': ['🎉 Completed', 'This document has been picked up. No further action is needed.'],
+    'Approved': ['Next step: set the release date', 'Pick a date below. The resident will be emailed that their document is ready for pickup.'],
+    'Ready for Pickup': ['Next step: mark as claimed when picked up', `The resident can pick up the document${req.release_date ? ' on ' + formatReleaseWhen(req.release_date, req.release_time) : ''} (office hours: ${OFFICE_HOURS_LABEL}). Mark it as claimed once they have it.`],
+    'Claimed': ['Completed', 'This document has been picked up. No further action is needed.'],
   };
   const m = msgs[req.status];
   next.hidden = !m;

@@ -16,7 +16,7 @@ const { createResidentNotification, refreshRoleDashboards, getInboxMessages } = 
 const { createAuditLog } = require('../actions/audit.actions');
 const { sendAccountApprovedEmail, sendAccountDeclinedEmail, sendReadyForPickupEmail } = require('../actions/email.actions');
 
-const { sendStoredFile, FILE_NOT_FOUND_PAGE } = require('../actions/upload.actions');
+const { sendStoredFile, sendRequestValidId, FILE_NOT_FOUND_PAGE } = require('../actions/upload.actions');
 
 const router = express.Router();
 
@@ -111,7 +111,7 @@ router.get('/staff/request/:id/report', requireRole('staff'), async (req, res) =
 <div class="card">
   <div class="card-head">
     <div class="org">Republic of the Philippines · Barangay Mabayuan</div>
-    <h1>📄 Request Details Report</h1>
+    <h1>Request Details Report</h1>
     <div class="txn">${request.transaction_no}</div>
   </div>
   <div class="card-body">
@@ -137,7 +137,7 @@ router.get('/staff/request/:id/report', requireRole('staff'), async (req, res) =
   </div>
   <div class="card-foot">
     <button class="btn btn-ghost" onclick="window.close()">Close</button>
-    <button class="btn btn-primary" onclick="window.print()">🖨 Print Report</button>
+    <button class="btn btn-primary" onclick="window.print()">Print Report</button>
   </div>
 </div>
 </body>
@@ -164,8 +164,7 @@ router.get('/api/staff/requests/:id', requireRole('staff'), async (req, res) => 
 // Valid ID the resident uploaded with this request
 router.get('/api/staff/requests/:id/valid-id', requireRole('staff'), async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT valid_id_path FROM requests WHERE request_id = $1 LIMIT 1', [req.params.id]);
-    if (!rows.length || !(await sendStoredFile(res, rows[0].valid_id_path))) res.status(404).send(FILE_NOT_FOUND_PAGE);
+    if (!(await sendRequestValidId(res, req.params.id))) res.status(404).send(FILE_NOT_FOUND_PAGE);
   } catch (err) {
     console.error('Request valid ID error:', err);
     if (!res.headersSent) res.status(500).send('Could not load the valid ID.');

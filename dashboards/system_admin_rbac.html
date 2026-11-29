@@ -37,7 +37,7 @@
     .user-role-chip.role-captain { background:#e3eeff; color:#1b74d1; }
     .user-role-chip.role-staff { background:#e4f4eb; color:#16a34a; }
   </style>
-  <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
+  <link rel="stylesheet" href="/assets/css/theme.css?v=6" />
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body class="sa-portal" data-page="rbac">
@@ -68,7 +68,7 @@
         <div style="min-width:0"><strong id="sidebarUser">System Administrator</strong><span id="sidebarEmail"></span><span class="sa-online">IT Personnel · Online</span></div>
       </div>
       <form action="/auth/logout" method="POST">
-        <button class="sa-logout" type="submit">↪ Log out</button>
+        <button class="sa-logout" type="submit">Log out</button>
       </form>
     </div>
   </aside>
@@ -229,7 +229,7 @@
   </div>
 </div>
 <script src="/socket.io/socket.io.js"></script>
-<script src="/assets/js/common.js?v=10"></script>
+<script src="/assets/js/common.js?v=11"></script>
 <script src="/assets/js/admin-shell.js"></script>
 <script src="/assets/js/delete-modal.js"></script>
 
@@ -274,7 +274,7 @@
     const u = allUsers.find(x=>x.user_id===id);
     if (!u || newRole===u.role) return;
     showDeleteModal({
-      title: '🔄 Change Role',
+      title: 'Change Role',
       message: `Change ${u.full_name}'s role to "${newRole}"?`,
       onConfirm: async () => {
         const res = await fetch(`/api/system-admin/users/${id}/update-role`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:newRole})});
@@ -290,7 +290,7 @@
 
   async function deleteUser(id, name) {
     showDeleteModal({
-      title: '🗑 Delete User',
+      title: 'Delete User',
       message: `Delete account for "${name}"?`,
       onConfirm: async () => {
         const res = await fetch(`/api/system-admin/users/${id}/delete`,{method:'POST'});

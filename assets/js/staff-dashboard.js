@@ -109,8 +109,8 @@ async function loadPendingResidents() {
 
 
 function docStatusHtml(row) {
-  const id   = row.valid_id_path ? `<div>🪪 ${escapeHtml(row.valid_id_type || 'Valid ID')}</div>` : '<div style="color:#dc2626">🪪 No valid ID</div>';
-  const cert = row.residency_cert_path ? '<div>📄 Certificate of Residency</div>' : '<div style="color:#dc2626">📄 No certificate</div>';
+  const id   = row.valid_id_path ? `<div>🪪 ${escapeHtml(row.valid_id_type || 'Valid ID')}</div>` : '<div style="color:#dc2626">No valid ID</div>';
+  const cert = row.residency_cert_path ? '<div>Certificate of Residency</div>' : '<div style="color:#dc2626">No certificate</div>';
   return `<div style="font-size:12px;line-height:1.6">${id}${cert}</div>`;
 }
 
@@ -240,7 +240,7 @@ function ensureReviewModal() {
           <span class="rv-progress" id="rvProgress"></span>
           <span id="reviewError" style="display:none;color:#dc2626;font-size:13px;"></span>
           <button class="btn-delete" id="reviewDeclineBtn">Decline</button>
-          <button class="btn-view" id="reviewApproveBtn">✓ Approve Account</button>
+          <button class="btn-view" id="reviewApproveBtn">Approve Account</button>
         </div>
       </div>
     </div>`);
@@ -324,10 +324,10 @@ function updateReviewProgress() {
   approve.disabled = blocked || done < total || reviewState.busy;
   approve.title = blocked ? 'A required document is missing' : done < total ? 'Tick every check first' : '';
   document.getElementById('rvProgress').innerHTML = blocked
-    ? '⚠️ <span>Can\'t approve: a required document is missing.</span>'
+    ? '<span>Can\'t approve: a required document is missing.</span>'
     : done < total
-      ? `☑️ <span><b>${done} of ${total}</b> checks done — tick all to approve</span>`
-      : '✅ <span><b>All checks done.</b> Ready to approve.</span>';
+      ? `<span><b>${done} of ${total}</b> checks done — tick all to approve</span>`
+      : '<span><b>All checks done.</b> Ready to approve.</span>';
 }
 
 function openReviewModal(residentId) {
@@ -374,7 +374,7 @@ function openReviewModal(residentId) {
       This account can't be approved without it. Decline it so the applicant can register again with the required document.
       <br><button type="button" id="rvDeclineMissing">Decline: missing document</button></div>` : ''}`;
 
-  document.getElementById('rvTabs').innerHTML = [['id', '🪪 Valid ID'], ['cert', '📄 Certificate of Residency']].map(([k, l]) =>
+  document.getElementById('rvTabs').innerHTML = [['id', 'Valid ID'], ['cert', 'Certificate of Residency']].map(([k, l]) =>
     `<button type="button" class="rv-tab" role="tab" data-doc="${k}">${l}<span class="rv-dot ${missing.includes(k) ? 'bad' : ''}"></span></button>`).join('');
   document.querySelectorAll('#rvTabs .rv-tab, .rv-docrow').forEach(b => b.addEventListener('click', () => showReviewDoc(b.dataset.doc)));
   document.querySelectorAll('#rvChecks input').forEach(c => c.addEventListener('change', updateReviewProgress));
@@ -382,7 +382,7 @@ function openReviewModal(residentId) {
 
   document.getElementById('reviewError').style.display = 'none';
   const approveBtn = document.getElementById('reviewApproveBtn');
-  approveBtn.textContent = '✓ Approve Account';
+  approveBtn.textContent = 'Approve Account';
   approveBtn.onclick = () => approveResident(residentId);
   document.getElementById('reviewDeclineBtn').onclick = () => { closeReviewModal(); showDeclineModal(residentId, missing.length ? reason : ''); };
 
@@ -406,7 +406,7 @@ async function approveResident(id) {
   if (btn) { btn.disabled = true; btn.textContent = 'Approving…'; }
   const res = await fetch(`/api/staff/residents/${id}/approve`, { method:'POST' });
   if (!res.ok) {
-    if (btn) { btn.disabled = false; btn.textContent = '✓ Approve Account'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Approve Account'; }
     if (errEl) { errEl.textContent = 'Could not approve resident. Please try again.'; errEl.style.display = 'inline'; }
     return;
   }

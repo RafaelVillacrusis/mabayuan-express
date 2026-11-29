@@ -93,7 +93,7 @@
     .msg-dates strong { font-weight:700; }
   
   </style>
-  <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
+  <link rel="stylesheet" href="/assets/css/theme.css?v=6" />
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body class="rs-portal st-portal" data-page="messages">
@@ -123,7 +123,7 @@
           <a href="/captain/analytics">Analytics report</a>
           <a href="/captain/documents">Document configuration</a>
           <a href="/captain/rbac">User access (RBAC)</a>
-          <form action="/auth/logout" method="POST"><button class="rs-logout" type="submit">↪ Log out</button></form>
+          <form action="/auth/logout" method="POST"><button class="rs-logout" type="submit">Log out</button></form>
         </div>
       </div>
     </header>
@@ -138,7 +138,7 @@
     <!-- Compose Form -->
     <div class="msg-form">
       <h2>Compose Announcement</h2>
-      <div id="sendSuccess" class="msg-success">✅ Announcement sent!</div>
+      <div id="sendSuccess" class="msg-success">Announcement sent!</div>
 
       <div class="form-row">
         <label>Send To</label>
@@ -177,7 +177,7 @@
 
       <div class="when-grid">
         <div class="when-box">
-          <span class="when-title">🗓 When to post</span>
+          <span class="when-title">When to post</span>
           <div class="seg" role="group" aria-label="When to post">
             <button type="button" class="on" data-when="now">Post now</button>
             <button type="button" data-when="later">Schedule for later</button>
@@ -193,7 +193,7 @@
           </div>
         </div>
         <div class="when-box">
-          <span class="when-title">⏳ Expires</span>
+          <span class="when-title">Expires</span>
           <div class="seg" role="group" aria-label="Expiry">
             <button type="button" class="on" data-exp="never">Never</button>
             <button type="button" data-exp="date">On a date</button>
@@ -214,7 +214,7 @@
 
       <div class="when-summary" id="whenSummary"></div>
       <div class="msg-error" id="sendError" role="alert" hidden></div>
-      <button class="btn send-btn" id="sendBtn" onclick="sendMessage()">📢 Post Announcement</button>
+      <button class="btn send-btn" id="sendBtn" onclick="sendMessage()">Post Announcement</button>
     </div>
 
     <!-- Message History -->
@@ -242,7 +242,7 @@
     <a href="/captain/ai-assistant" data-nav="ai"><span class="rs-ico" aria-hidden="true">🤖</span>AI</a>
   </nav>
   <script src="/socket.io/socket.io.js"></script>
-<script src="/assets/js/common.js?v=10"></script>
+<script src="/assets/js/common.js?v=11"></script>
   <script src="/assets/js/live.js?v=1"></script>
 <script src="/assets/js/captain-shell.js"></script>
 <script src="/assets/js/captain-messages.js?v=2"></script>

@@ -105,7 +105,7 @@ async function updateUserRole(id, role) {
 
 async function deleteUser(id) {
   showDeleteModal({
-    title: '🗑 Delete User',
+    title: 'Delete User',
     message: 'Delete this user account?',
     onConfirm: async () => {
       const res = await fetch(`/api/system-admin/users/${id}/delete`, { method:'POST' });
@@ -174,7 +174,7 @@ function decodeHtml(v) { const t = document.createElement('textarea'); t.innerHT
 
 async function deleteDocument(id, name) {
   showDeleteModal({
-    title: '🗑 Delete Document',
+    title: 'Delete Document',
     message: `Delete "${name}" from document types?`,
     onConfirm: async () => {
       const res = await fetch(`/api/system-admin/documents/${id}/delete`, { method: 'POST' });

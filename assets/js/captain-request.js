@@ -58,11 +58,11 @@ function renderHeader(req) {
   // Next step / outcome
   const next = document.getElementById('stNext');
   const msg = pending
-    ? ['⚖️ This request needs your decision', 'Check the resident details, purpose and valid ID, then approve or decline below.']
-    : declined ? ['✖ You declined this request', 'The resident was notified by email. No further action is needed.']
-    : req.status === 'Approved' ? ['✓ Approved — waiting for staff', 'Staff will set a release date and notify the resident.']
-    : req.status === 'Ready for Pickup' ? ['📦 Ready for pickup', `The resident can claim the document${req.release_date ? ' on ' + formatReleaseWhen(req.release_date, req.release_time) : ''}.`]
-    : req.status === 'Claimed' ? ['🎉 Completed', 'The resident has picked up the document.'] : null;
+    ? ['This request needs your decision', 'Check the resident details, purpose and valid ID, then approve or decline below.']
+    : declined ? ['You declined this request', 'The resident was notified by email. No further action is needed.']
+    : req.status === 'Approved' ? ['Approved — waiting for staff', 'Staff will set a release date and notify the resident.']
+    : req.status === 'Ready for Pickup' ? ['Ready for pickup', `The resident can claim the document${req.release_date ? ' on ' + formatReleaseWhen(req.release_date, req.release_time) : ''}.`]
+    : req.status === 'Claimed' ? ['Completed', 'The resident has picked up the document.'] : null;
   next.hidden = !msg;
   if (msg) {
     next.classList.toggle('done', !pending && !declined);
@@ -136,7 +136,7 @@ function setupDecision() {
       ${approve ? 'It will be sent to staff for processing and the resident will be emailed.' : 'The request will end and the resident will be emailed your reason.'}
       <div class="button-row" style="justify-content:flex-end;margin-top:10px;">
         <button type="button" class="btn btn-small btn-ghost" id="decisionCancel">Cancel</button>
-        <button type="submit" class="btn btn-small ${approve ? '' : 'btn-danger'}" id="decisionSubmit">${approve ? '✓ Yes, approve' : '✖ Yes, decline'}</button>
+        <button type="submit" class="btn btn-small ${approve ? '' : 'btn-danger'}" id="decisionSubmit">${approve ? 'Yes, approve' : 'Yes, decline'}</button>
       </div></div>`;
     document.getElementById('decisionCancel').addEventListener('click', reset);
   });

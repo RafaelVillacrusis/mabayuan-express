@@ -58,8 +58,8 @@
           <input type="checkbox" data-toggle="${d.document_id}" ${d.is_active ? 'checked' : ''} aria-label="Available to residents: ${escapeHtml(d.document_name)}">
           <span class="dc-track"></span><span class="${d.is_active ? 'dc-on' : 'dc-off-label'}">${d.is_active ? 'Available' : 'Unavailable'}</span></label></td>
         <td><div class="dc-actions">
-          <button type="button" class="btn btn-small btn-ghost" data-edit="${d.document_id}">✏️ Edit</button>
-          ${d.request_count ? '' : `<button type="button" class="btn btn-small btn-ghost" data-delete="${d.document_id}" style="color:#b42318">🗑 Delete</button>`}
+          <button type="button" class="btn btn-small btn-ghost" data-edit="${d.document_id}">Edit</button>
+          ${d.request_count ? '' : `<button type="button" class="btn btn-small btn-ghost" data-delete="${d.document_id}" style="color:#b42318">Delete</button>`}
         </div></td>
       </tr>`).join('')
       : `<tr><td colspan="6" class="empty-state">${docs.length ? 'No documents match your search.' : 'No document types yet. Click “＋ Add document” to create one.'}</td></tr>`;
@@ -174,7 +174,7 @@
       if (editing) await api(`/api/captain/documents/${editing.document_id}`, { method: 'PUT', body });
       else await api('/api/captain/documents', { method: 'POST', body });
       closeModal();
-      toast(editing ? '✅ Document updated' : '✅ Document added');
+      toast(editing ? 'Document updated' : 'Document added');
       await load();
     } catch (err) {
       showError(err.message, err.field);
@@ -186,12 +186,12 @@
 
   function remove(doc) {
     showDeleteModal({
-      title: '🗑 Delete document',
+      title: 'Delete document',
       message: `Delete "${doc.document_name}"? It has never been requested, so it can be removed completely.`,
       onConfirm: async () => {
         try {
           await api(`/api/captain/documents/${doc.document_id}`, { method: 'DELETE' });
-          toast('🗑 Document deleted');
+          toast('Document deleted');
         } catch (e) { alert(e.message); }
         await load();
       },

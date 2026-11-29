@@ -193,7 +193,7 @@ function renderRequestValidId(req, role) {
   const box = document.getElementById('validIdBody');
   if (!box) return;
   if (!req.has_valid_id) {
-    box.innerHTML = '<p class="rq-id-missing">⚠️ This resident has no valid ID on file from registration. Ask them to present one when claiming.</p>';
+    box.innerHTML = '<p class="rq-id-missing">This resident has no valid ID on file from registration. Ask them to present one when claiming.</p>';
     return;
   }
   const url = `/api/${role}/requests/${encodeURIComponent(req.request_id)}/valid-id`;
@@ -202,9 +202,9 @@ function renderRequestValidId(req, role) {
     <div class="rq-id-type"><span>ID type</span><strong>${escapeHtml(type)}</strong></div>
     <a class="rq-id-frame" href="${url}" target="_blank" rel="noopener" title="Open full size">
       <img alt="Valid ID uploaded by the resident" loading="lazy">
-      <span class="rq-id-pdf" hidden>📄 PDF file — open to view</span>
+      <span class="rq-id-pdf" hidden>PDF file — open to view</span>
     </a>
-    <div class="button-row" style="margin-top:10px"><a class="btn btn-small btn-ghost" href="${url}" target="_blank" rel="noopener">🔍 Open full size</a></div>
+    <div class="button-row" style="margin-top:10px"><a class="btn btn-small btn-ghost" href="${url}" target="_blank" rel="noopener">Open full size</a></div>
     <p class="rq-id-tip">This is the valid ID the resident submitted when registering. Check that the name and photo match and that it is not expired.</p>`;
   const img = box.querySelector('img');
   img.addEventListener('error', () => {
@@ -214,7 +214,7 @@ function renderRequestValidId(req, role) {
       img.hidden = true;
       const note = box.querySelector('.rq-id-pdf');
       note.hidden = false;
-      if (!pdf) note.textContent = '⚠️ The ID file could not be loaded.';
+      if (!pdf) note.textContent = 'The ID file is no longer available. Ask the resident to upload their valid ID again, or check it in person.';
     }).catch(() => {});
   });
   img.src = url;

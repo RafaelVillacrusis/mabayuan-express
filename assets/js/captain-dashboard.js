@@ -55,7 +55,7 @@ async function loadCounts() {
     banner.classList.toggle('done', pending === 0);
     banner.innerHTML = pending > 0
       ? `<div><strong>⏳ ${pending} request${pending === 1 ? ' is' : 's are'} waiting for your decision</strong><a href="?status=Pending%20Approval" id="cpShowPending" style="color:inherit;font-weight:700">Show them →</a></div>`
-      : '<div><strong>🎉 All caught up</strong>There are no requests waiting for your decision.</div>';
+      : '<div><strong>All caught up</strong>There are no requests waiting for your decision.</div>';
     document.getElementById('cpShowPending')?.addEventListener('click', async e => {
       e.preventDefault();
       setFilter('Pending Approval');
@@ -168,10 +168,10 @@ function renderTable() {
           <td>${row.status === 'Pending Approval'
             ? `<a class="btn btn-small" href="/captain/request/${row.request_id}">Review</a>`
             : `<a class="btn btn-small btn-ghost" href="/captain/request/${row.request_id}">View</a>`}${row.valid_id_path && !String(row.valid_id_path).startsWith('missing:')
-            ? `<button type="button" class="btn btn-small btn-ghost cp-id-btn" data-id-view="${row.request_id}" title="View the valid ID uploaded with this request">🪪 ID</button>`
+            ? `<button type="button" class="btn btn-small btn-ghost cp-id-btn" data-id-view="${row.request_id}" title="View the valid ID uploaded with this request">ID</button>`
             : ''}</td>
         </tr>`).join('')
-    : `<tr><td colspan="8" class="empty-state">${getFilter() === 'Pending Approval' ? '🎉 No requests waiting for your decision.' : 'No requests match these filters.'}</td></tr>`;
+    : `<tr><td colspan="8" class="empty-state">${getFilter() === 'Pending Approval' ? 'No requests waiting for your decision.' : 'No requests match these filters.'}</td></tr>`;
 
   // Render pagination using shared pg-row style
   const pgEl = document.getElementById('paginationRow');
@@ -320,7 +320,7 @@ function getDateRange() {
   if (note) {
     const fmt = v => new Date(v + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
     note.hidden = !(from || to);
-    note.innerHTML = bad ? '⚠️ The <strong>To</strong> date is before the <strong>From</strong> date, so it is ignored.'
+    note.innerHTML = bad ? 'The <strong>To</strong> date is before the <strong>From</strong> date, so it is ignored.'
       : from && to ? `Showing requests made from <strong>${fmt(from)}</strong> to <strong>${fmt(to)}</strong>.`
       : from ? `Showing requests made on or after <strong>${fmt(from)}</strong>.`
       : to ? `Showing requests made on or before <strong>${fmt(to)}</strong>.` : '';

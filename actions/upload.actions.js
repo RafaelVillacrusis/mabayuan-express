@@ -83,9 +83,29 @@ const FILE_NOT_FOUND_PAGE = `<!DOCTYPE html><html><head><title>File Not Found</t
   <style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f5f0f1;}
   .box{text-align:center;padding:40px;background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.1);}
   h2{color:#8b2131;margin:0 0 8px;}p{color:#666;margin:0;}</style></head>
-  <body><div class="box"><h2>Valid ID Not Found</h2><p>No valid ID file was found for this request.</p></div></body></html>`;
+  <body><div class="box"><h2>Valid ID Not Found</h2><p>The ID file is no longer available.<br>Ask the resident to upload their valid ID again, or check it in person.</p></div></body></html>`;
+
+/**
+ * The valid ID for a document request. Tries the ID saved with the request, then the
+ * resident's current registration ID (e.g. after they re-uploaded it). Returns false if neither exists.
+ */
+async function sendRequestValidId(res, requestId) {
+  const pool = require('../db');
+  const { rows } = await pool.query(
+    `SELECT r.valid_id_path AS request_path, res.valid_id_path AS resident_path
+     FROM requests r JOIN residents res ON res.resident_id = r.resident_id WHERE r.request_id = $1 LIMIT 1`, [requestId]);
+  if (!rows.length) return false;
+  const tried = new Set();
+  for (const p of [rows[0].request_path, rows[0].resident_path]) {
+    if (!p || tried.has(p)) continue;
+    tried.add(p);
+    if (await sendStoredFile(res, p)) return true;
+  }
+  return false;
+}
 
 module.exports = {
+  sendRequestValidId,
   VALID_ID_TYPES,
   ALLOWED_UPLOAD_MIME,
   uploadToStorage,

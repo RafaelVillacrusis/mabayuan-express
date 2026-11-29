@@ -176,7 +176,9 @@ async function getRequestsByRole(role, filter = 'all') {
       r.*,
       to_char(r.release_time, 'HH24:MI') AS release_time,
       res.last_name || ', ' || res.first_name AS resident_name,
-      res.gender
+      res.gender,
+      COALESCE(NULLIF(r.valid_id_path, ''), res.valid_id_path) AS valid_id_path,
+      COALESCE(r.valid_id_type, res.valid_id_type) AS valid_id_type
     FROM requests r
     JOIN residents res ON res.resident_id = r.resident_id
     WHERE ${baseWhere}
@@ -227,8 +229,8 @@ async function getRequestById(requestId) {
       res.gender,
       res.email,
       r.contact_number,
-      r.valid_id_type,
-      (r.valid_id_path IS NOT NULL AND r.valid_id_path NOT LIKE 'missing:%') AS has_valid_id,
+      COALESCE(r.valid_id_type, res.valid_id_type) AS valid_id_type,
+      ((r.valid_id_path IS NOT NULL AND r.valid_id_path NOT LIKE 'missing:%') OR (res.valid_id_path IS NOT NULL AND res.valid_id_path NOT LIKE 'missing:%')) AS has_valid_id,
       res.phone_number,
       res.address,
       res.birth_date

@@ -65,7 +65,7 @@
     busy(btn, true, 'Saving…');
     try {
       const r = await api('/api/resident/profile/contact', { phone_number: phone.value });
-      msg('contactMsg', r.unchanged ? 'That is already your contact number.' : '✓ Your contact number was updated.', true);
+      msg('contactMsg', r.unchanged ? 'That is already your contact number.' : 'Your contact number was updated.', true);
     } catch (err) { msg('contactMsg', err.message); }
     busy(btn, false);
   });
@@ -173,7 +173,7 @@
       lastEmailRequest = null;
       const done = document.createElement('div');
       done.className = 'pf-msg ok';
-      done.textContent = '✓ Your email was changed. Use it the next time you log in. We also let your old email know.';
+      done.textContent = 'Your email was changed. Use it the next time you log in. We also let your old email know.';
       $('emailStartBtn').closest('.pf-card').appendChild(done);
       setTimeout(() => done.remove(), 8000);
     } catch (err) { msg('emailCodeMsg', err.message); }
@@ -228,7 +228,7 @@
       closeAll('password');
       lastPwRequest = null;
       document.querySelectorAll('#pwRules li').forEach(li => li.classList.remove('ok'));
-      msg('pwDone', '✓ Your password was changed. Use your new password the next time you log in.', true);
+      msg('pwDone', 'Your password was changed. Use your new password the next time you log in.', true);
     } catch (err) { msg('pwCodeMsg', err.message); }
     busy(btn, false);
   });

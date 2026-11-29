@@ -35,7 +35,7 @@
     .section-meta { font-size:.83rem; color:var(--muted); margin-bottom:4px; }
   
   </style>
-  <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
+  <link rel="stylesheet" href="/assets/css/theme.css?v=6" />
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body class="rs-portal st-portal" data-page="residents">
@@ -62,7 +62,7 @@
           <a href="/staff/dashboard">Dashboard</a>
           <a href="/staff/residents">Resident records</a>
           <a href="/staff/report">Summary report</a>
-          <form action="/auth/logout" method="POST"><button class="rs-logout" type="submit">↪ Log out</button></form>
+          <form action="/auth/logout" method="POST"><button class="rs-logout" type="submit">Log out</button></form>
         </div>
       </div>
     </header>
@@ -74,7 +74,7 @@
         <h1>Resident Records</h1>
       </div>
       <div class="st-head-actions">
-        <a class="btn btn-small btn-ghost" href="/staff/dashboard#pendingResidentsSection">🧾 Verify new registrations</a>
+        <a class="btn btn-small btn-ghost" href="/staff/dashboard#pendingResidentsSection">Verify new registrations</a>
       </div>
     </div>
 
@@ -154,7 +154,7 @@
       <div class="info-row" id="idRow">
         <span class="info-label">Valid ID</span>
         <a id="infoId" href="#" target="_blank" class="btn btn-small">View ID</a>
-        <span id="infoIdMissing" style="display:none;font-size:0.78rem;color:#b07d10;background:#fdf4dc;border:1px solid #e8d48a;border-radius:6px;padding:3px 10px;font-weight:600;">⚠ Re-upload Required</span>
+        <span id="infoIdMissing" style="display:none;font-size:0.78rem;color:#b07d10;background:#fdf4dc;border:1px solid #e8d48a;border-radius:6px;padding:3px 10px;font-weight:600;">Re-upload Required</span>
         <span id="infoIdType" style="font-size:0.8rem;color:#6b5b6e;"></span>
       </div>
       <div class="info-row" id="certRow">
@@ -215,7 +215,7 @@
       </div>
     </form>
 
-    <p id="saveMsg" style="display:none; color:var(--success); font-size:.88rem; margin-top:10px; text-align:right;">✓ Record updated successfully.</p>
+    <p id="saveMsg" style="display:none; color:var(--success); font-size:.88rem; margin-top:10px; text-align:right;">Record updated successfully.</p>
   </div>
 </div>
 
@@ -228,7 +228,7 @@
   </nav>
   <script src="/socket.io/socket.io.js"></script>
 <script src="/assets/js/common-pagination.js"></script>
-<script src="/assets/js/common.js?v=10"></script>
+<script src="/assets/js/common.js?v=11"></script>
 <script src="/assets/js/staff-shell.js"></script>
 <script src="/assets/js/delete-modal.js"></script>
 <script>
@@ -280,11 +280,11 @@ async function loadResidents() {
           <td>${isArchived ? '<span class="status-pill" style="background:#f0eaf0;color:#6b5b6e;">Archived</span>' : badgeHtml(r.status)}</td>
           <td style="display:flex;gap:6px;flex-wrap:wrap;">
             ${isArchived
-              ? `<button class="btn btn-small" onclick="unarchiveResident(${r.resident_id})">↩ Restore</button>`
+              ? `<button class="btn btn-small" onclick="unarchiveResident(${r.resident_id})">Restore</button>`
               : r.status && r.status.toLowerCase() === 'pending'
                 ? '<span style="font-size:12px;color:#9a7a7d;font-style:italic;">Awaiting approval</span>'
                 : `<button class="btn btn-small resident-action-btn" onclick="openModal(${r.resident_id})">View / Edit</button>
-                   <button class="btn btn-small btn-ghost" style="color:#6b5b6e;border-color:#c4b9c4;" onclick="archiveResident(${r.resident_id}, '${escapeHtml(r.first_name)} ${escapeHtml(r.last_name)}')">🗄 Archive</button>`
+                   <button class="btn btn-small btn-ghost" style="color:#6b5b6e;border-color:#c4b9c4;" onclick="archiveResident(${r.resident_id}, '${escapeHtml(r.first_name)} ${escapeHtml(r.last_name)}')">Archive</button>`
             }
           </td>
         </tr>`);
@@ -292,7 +292,7 @@ async function loadResidents() {
 
 async function archiveResident(id, name) {
   showDeleteModal({
-    title: '🗄 Archive Resident',
+    title: 'Archive Resident',
     message: `Archive "${name}"? They will no longer appear in the active list and cannot log in.`,
     onConfirm: async () => {
       const res = await fetch(`/api/staff/residents/${id}/archive`, { method: 'POST' });
@@ -304,7 +304,7 @@ async function archiveResident(id, name) {
 
 async function unarchiveResident(id) {
   showDeleteModal({
-    title: '↩ Restore Resident',
+    title: 'Restore Resident',
     message: 'Restore this resident? They will be moved back to the active list.',
     onConfirm: async () => {
       const res = await fetch(`/api/staff/residents/${id}/unarchive`, { method: 'POST' });

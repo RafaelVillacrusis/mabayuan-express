@@ -70,7 +70,7 @@
     #staffQueueFilter.audit-filter-grid { grid-template-columns: 1fr; }
   }
 </style>
-  <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
+  <link rel="stylesheet" href="/assets/css/theme.css?v=6" />
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head><body class="rs-portal st-portal" data-page="dashboard"><div class="page-shell"><header class="topbar rs-topbar">
       <a class="brand" href="/staff/dashboard" aria-label="Mabayuan Express — staff dashboard">
@@ -93,11 +93,11 @@
           <a href="/staff/dashboard">Dashboard</a>
           <a href="/staff/residents">Resident records</a>
           <a href="/staff/report">Summary report</a>
-          <form action="/auth/logout" method="POST"><button class="rs-logout" type="submit">↪ Log out</button></form>
+          <form action="/auth/logout" method="POST"><button class="rs-logout" type="submit">Log out</button></form>
         </div>
       </div>
     </header><main class="container content-area"><div class="st-head"><div><span class="st-date" id="stToday"></span><h1>Welcome back, <span id="staffName">Staff</span></h1></div><div class="notif-wrap"><button type="button" class="icon-button" id="staffNotifButton">🔔 <span class="notif-badge" id="staffNotifCount" style="display:none">0</span></button><div class="notif-dropdown" id="staffNotifDropdown">
-            <button class="notif-close-btn" style="width:100%;padding:10px;background:#fdf6f7;border:1px solid #f0e4e5;border-radius:10px;color:var(--primary);font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px;text-align:center" onclick="document.getElementById('staffNotifDropdown').classList.remove('show')">✕ Close</button>
+            <button class="notif-close-btn" style="width:100%;padding:10px;background:#fdf6f7;border:1px solid #f0e4e5;border-radius:10px;color:var(--primary);font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px;text-align:center" onclick="document.getElementById('staffNotifDropdown').classList.remove('show')">Close</button>
             <div id="staffNotifList"><p style="padding:14px;color:var(--muted);font-size:.85rem">No messages yet.</p></div></div></div></div><section class="filter-grid">
   <div class="filter-card st-stat active" data-status="all"><span class="st-ico st-i-rose">📄</span><div><div class="filter-label">All Requests</div><div class="filter-value">0</div></div></div>
   <div class="filter-card st-stat" data-status="Approved"><span class="st-ico st-i-blue">⚙️</span><div><div class="filter-label">To Process</div><div class="filter-value">0</div></div></div>
@@ -105,7 +105,7 @@
   <div class="filter-card st-stat" data-status="Claimed"><span class="st-ico st-i-gray">✅</span><div><div class="filter-label">Claimed</div><div class="filter-value">0</div></div></div>
   <div class="filter-card st-stat" data-static-card="pending-residents" id="pendingResidentsCard" role="link" tabindex="0" title="Go to pending resident approvals"><span class="st-ico st-i-amber">🧾</span><div><div class="filter-label">Residents to Verify</div><div class="filter-value" id="pendingResidentsCount">0</div></div></div>
 </section>
-<section class="panel" id="pendingResidentsSection"><div class="st-section-head"><div><h2>Residents to Verify <span class="st-count" id="pendingHeadCount" hidden>0</span></h2></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Resident</th><th>Email</th><th>Phone</th><th>Address</th><th>Documents</th><th>Action</th></tr></thead><tbody id="pendingResidentsRows" data-empty-colspan="6" data-empty="🎉 All caught up — no registrations waiting for verification."></tbody></table></div>
+<section class="panel" id="pendingResidentsSection"><div class="st-section-head"><div><h2>Residents to Verify <span class="st-count" id="pendingHeadCount" hidden>0</span></h2></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Resident</th><th>Email</th><th>Phone</th><th>Address</th><th>Documents</th><th>Action</th></tr></thead><tbody id="pendingResidentsRows" data-empty-colspan="6" data-empty="All caught up — no registrations waiting for verification."></tbody></table></div>
       <div id="pendingResPg" class="pg-row" style="border-top:1px solid #f0e4e5;"></div></section>
 <section class="panel" id="queueSection">
   <div class="st-section-head"><div><h2>Document Request Queue</h2></div></div>
@@ -170,7 +170,7 @@
     <a href="/staff/ai-assistant" data-nav="ai"><span class="rs-ico" aria-hidden="true">🤖</span>AI</a>
   </nav>
   <script src="/socket.io/socket.io.js"></script><script src="/assets/js/common-pagination.js"></script>
-<script src="/assets/js/common.js?v=10"></script>
+<script src="/assets/js/common.js?v=11"></script>
 <script src="/assets/js/staff-shell.js"></script>
 <script src="/assets/js/delete-modal.js"></script>
 <script src="/assets/js/staff-dashboard.js?v=7"></script></body></html>

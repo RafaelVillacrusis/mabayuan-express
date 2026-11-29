@@ -128,7 +128,7 @@ function updateSummary() {
   box.className = 'when-summary' + (postMode === 'later' ? ' sched' : '');
   const onSite = $('targetAudience').value === 'all' ? ' It will also appear on the website\'s home page.' : '';
   box.innerHTML = `${postMode === 'later' ? '🗓' : '📢'} Will be posted to <strong>${audience}</strong> ${when} and shown ${until}.${onSite}`;
-  $('sendBtn').textContent = postMode === 'later' ? '🗓 Schedule Announcement' : '📢 Post Announcement';
+  $('sendBtn').textContent = postMode === 'later' ? 'Schedule Announcement' : 'Post Announcement';
   return error;
 }
 
@@ -174,8 +174,8 @@ async function sendMessage() {
     clearImage();
     const succ = $('sendSuccess');
     succ.textContent = json.scheduled
-      ? `✅ Announcement scheduled for ${fmtDateTime(json.publish_at)}.`
-      : '✅ Announcement posted!';
+      ? `Announcement scheduled for ${fmtDateTime(json.publish_at)}.`
+      : 'Announcement posted!';
     succ.style.display = 'block';
     setTimeout(() => { succ.style.display = 'none'; }, 5000);
     await loadMessages();
@@ -216,9 +216,9 @@ function renderMessages() {
       ? `${m.state === 'expired' ? 'Expired' : 'Shown until'} <strong>${escapeHtml(m.state === 'expired' ? fmtDateTime(m.expires_at) : fmtDate(lastDayShown(m.expires_at)))}</strong>`
       : 'No expiry';
     const action = m.state === 'scheduled'
-      ? `<button type="button" class="btn btn-small btn-ghost" data-end="${m.message_id}" data-kind="cancel">✖ Cancel</button>`
+      ? `<button type="button" class="btn btn-small btn-ghost" data-end="${m.message_id}" data-kind="cancel">Cancel</button>`
       : m.state === 'live'
-        ? `<button type="button" class="btn btn-small btn-ghost" data-end="${m.message_id}" data-kind="end">⏹ Take down now</button>`
+        ? `<button type="button" class="btn btn-small btn-ghost" data-end="${m.message_id}" data-kind="end">Take down now</button>`
         : '';
     return `
       <div class="msg-log-item ${m.state}">

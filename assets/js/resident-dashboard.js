@@ -54,9 +54,9 @@ async function loadResidentRequests() {
     const actions = `
       <div class="actions-col" style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn btn-small btn-ghost" style="font-size:12px;padding:6px 12px"
-          onclick="openDetails(${row.request_id}, ${pending})">👁 View</button>
+          onclick="openDetails(${row.request_id}, ${pending})">View</button>
         ${pending ? `<button class="btn btn-small btn-danger" style="font-size:12px;padding:6px 12px"
-          onclick="deleteRequest(${row.request_id})">🗑 Delete</button>` : ''}
+          onclick="deleteRequest(${row.request_id})">Delete</button>` : ''}
       </div>`;
     return `
       <tr>

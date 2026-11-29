@@ -48,11 +48,11 @@
             <option value="staff" ${u.role === 'staff' ? 'selected' : ''}>Staff</option>
             <option value="captain" ${u.role === 'captain' ? 'selected' : ''}>Captain</option>
           </select>
-          <button type="button" class="btn btn-small btn-ghost" data-remove="${u.user_id}" style="color:#b42318">🗑 Remove</button>`;
+          <button type="button" class="btn btn-small btn-ghost" data-remove="${u.user_id}" style="color:#b42318">Remove</button>`;
       } else if (u.is_self) {
-        manage = '<span class="rb-locked">🔒 Your account</span>';
+        manage = '<span class="rb-locked">Your account</span>';
       } else {
-        manage = '<span class="rb-locked" title="Only a System Admin can change System Admin accounts">🔒 Managed by System Admin</span>';
+        manage = '<span class="rb-locked" title="Only a System Admin can change System Admin accounts">Managed by System Admin</span>';
       }
       return `<tr>
         <td><div class="rb-user r-${u.role}"><span class="rb-avatar">${escapeHtml(initials(u.full_name))}</span>
@@ -85,7 +85,7 @@
 
   function removeUser(u) {
     showDeleteModal({
-      title: '🗑 Remove account',
+      title: 'Remove account',
       message: `Remove ${u.full_name}'s ${ROLE[u.role]} account (${u.email})? They will be signed out and can no longer log in.`,
       onConfirm: async () => {
         try {

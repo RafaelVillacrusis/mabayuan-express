@@ -4,7 +4,7 @@
    staff.css, admin.css and page styles) into one calm, consistent look:
    neutral canvas · white surfaces with hairline borders · maroon as an accent.
    ═══════════════════════════════════════════════════════════════════ */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
 :root {
   --primary: #9b3f4a;
@@ -26,6 +26,7 @@
   --radius-lg: 14px;
   --radius-md: 10px;
   --transition: all .18s ease;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
   --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
@@ -348,3 +349,29 @@ body:has(.auth-bg), body:has(.auth-card) { background-color: var(--bg) !importan
   .content-area { padding-top: 20px; }
   .topbar { height: 58px; }
 }
+
+/* ═══ Titles: display font that stands out ═══════════════════════════ */
+h1, h2, h3, .section-title, .mx-section-title, .brand-copy > div, .panel-title, .info-card h3, .card-title {
+  font-family: var(--font-display);
+}
+main h1, .mx-hero h1, .hp h1 {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  background: linear-gradient(95deg, #4f1d25 0%, #8b2f3b 55%, #b5534a 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
+main h1 span, .mx-hero h1 span, .hp h1 span { -webkit-text-fill-color: transparent; }
+.st-head h1, .rs-page-head h1, .dashboard-header h1, main > h1, main .page-head h1 { font-size: clamp(26px, 3vw, 36px); line-height: 1.12; }
+/* short accent bar under page titles */
+.st-head h1::after, .rs-page-head h1::after, .ai-head h1::after, .dashboard-header h1::after {
+  content: ''; display: block; width: 44px; height: 4px; margin-top: 10px; border-radius: 4px;
+  background: linear-gradient(90deg, #7a2d38, #c0614f);
+}
+main h2, .section-title, .mx-section-title { font-weight: 800; letter-spacing: -0.02em; color: #3a1a1f; }
+.info-card h3, .panel h3 { font-weight: 700; letter-spacing: -0.01em; color: #3a1a1f; }
+/* Titles on the maroon login cards stay white */
+.auth-head h1, .auth-head h2 { background: none !important; -webkit-text-fill-color: #fff !important; color: #fff !important; }
+
+/* ═══ Clean: no sub-text under titles ═════════════════════════════════ */
+h1 + p:not(#rgStepText), h1 + .hp-lead, #reqSubtitle, .st-req-title + p { display: none !important; }

@@ -101,7 +101,7 @@
 
 
 </style>
-  <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
+  <link rel="stylesheet" href="/assets/css/theme.css?v=6" />
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head><body class="rs-portal st-portal" data-page="dashboard"><div class="page-shell"><header class="topbar rs-topbar">
       <a class="brand" href="/captain/dashboard" aria-label="Mabayuan Express — captain dashboard">
@@ -128,10 +128,10 @@
           <a href="/captain/analytics">Analytics report</a>
           <a href="/captain/documents">Document configuration</a>
           <a href="/captain/rbac">User access (RBAC)</a>
-          <form action="/auth/logout" method="POST"><button class="rs-logout" type="submit">↪ Log out</button></form>
+          <form action="/auth/logout" method="POST"><button class="rs-logout" type="submit">Log out</button></form>
         </div>
       </div>
-    </header><main class="container content-area"><div class="st-head"><div><span class="st-date" id="cpToday"></span><h1>Welcome, <span id="captainName">Captain</span></h1></div><div class="st-head-actions"><a class="btn btn-small btn-ghost" href="/captain/messages">📢 Send announcement</a><a class="btn btn-small btn-ghost" href="/captain/analytics">📈 View analytics</a></div></div><div class="st-next" id="cpPendingBanner" hidden></div><section class="filter-grid">
+    </header><main class="container content-area"><div class="st-head"><div><span class="st-date" id="cpToday"></span><h1>Welcome, <span id="captainName">Captain</span></h1></div><div class="st-head-actions"><a class="btn btn-small btn-ghost" href="/captain/messages">Send announcement</a><a class="btn btn-small btn-ghost" href="/captain/analytics">View analytics</a></div></div><div class="st-next" id="cpPendingBanner" hidden></div><section class="filter-grid">
   <div class="filter-card st-stat active" data-status="all"><span class="st-ico st-i-rose">📄</span><div><div class="filter-label">All Requests</div><div class="filter-value">0</div></div></div>
   <div class="filter-card st-stat" data-status="Pending Approval" id="cpPendingCard"><span class="st-ico st-i-amber">⏳</span><div><div class="filter-label">Needs Your Decision</div><div class="filter-value">0</div></div></div>
   <div class="filter-card st-stat" data-status="Approved"><span class="st-ico st-i-blue">⚙️</span><div><div class="filter-label">Approved</div><div class="filter-value">0</div></div></div>
@@ -209,7 +209,7 @@
     <a href="/captain/ai-assistant" data-nav="ai"><span class="rs-ico" aria-hidden="true">🤖</span>AI</a>
   </nav>
   <script src="/socket.io/socket.io.js"></script><script src="/assets/js/common-pagination.js"></script>
-<script src="/assets/js/common.js?v=10"></script>
+<script src="/assets/js/common.js?v=11"></script>
 <script src="/assets/js/captain-shell.js"></script>
 <script src="/assets/js/delete-modal.js"></script>
 <script src="/assets/js/captain-dashboard.js?v=6"></script></body></html>
