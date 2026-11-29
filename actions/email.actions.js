@@ -3,7 +3,14 @@ require('dotenv').config();
 /**
  * Send email via Brevo API (no SMTP - works on Render free tier)
  */
+const missingEmailSettings = () => ['BREVO_API_KEY', 'BREVO_FROM'].filter(k => !process.env[k]);
+if (missingEmailSettings().length) {
+  console.warn(`⚠ Emails are OFF: ${missingEmailSettings().join(' and ')} not set. Verification codes, OTPs and notices cannot be sent.`);
+}
+
 async function sendBrevoEmail({ to, subject, html }) {
+  const missing = missingEmailSettings();
+  if (missing.length) throw new Error(`Email is not set up: ${missing.join(' and ')} missing from the environment.`);
   const response = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: {

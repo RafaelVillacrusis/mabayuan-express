@@ -11,7 +11,11 @@ function generateOTP() {
  */
 async function sendOTP(email) {
   const code = generateOTP();
-  otpStore.set(email.toLowerCase(), { code, expiresAt: Date.now() + 10 * 60 * 1000 });
+  const key = email.toLowerCase().trim();
+  // Keep earlier codes that haven't expired, so a code from an earlier email still works after "Resend"
+  const now = Date.now();
+  const earlier = (otpStore.get(key)?.codes || []).filter(c => c.expiresAt > now).slice(-4);
+  otpStore.set(key, { codes: [...earlier, { code, expiresAt: now + 10 * 60 * 1000 }] });
 
   const response = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
@@ -45,14 +49,17 @@ async function sendOTP(email) {
 }
 
 function verifyOTP(email, code) {
-  const entry = otpStore.get(email.toLowerCase());
+  const key = String(email || '').toLowerCase().trim();
+  const entry = otpStore.get(key);
   if (!entry) return { valid: false, reason: 'No OTP found. Please request a new one.' };
-  if (Date.now() > entry.expiresAt) {
-    otpStore.delete(email.toLowerCase());
+  const live = entry.codes.filter(c => c.expiresAt > Date.now());
+  if (!live.length) {
+    otpStore.delete(key);
     return { valid: false, reason: 'OTP has expired. Please request a new one.' };
   }
-  if (entry.code !== code.trim()) return { valid: false, reason: 'Incorrect OTP code.' };
-  otpStore.delete(email.toLowerCase());
+  const entered = String(code || '').replace(/\D/g, '');
+  if (!live.some(c => c.code === entered)) return { valid: false, reason: 'Incorrect OTP code.' };
+  otpStore.delete(key);
   return { valid: true };
 }
 

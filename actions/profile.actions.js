@@ -50,7 +50,17 @@ async function startChange({ resident, purpose, sendTo, newEmail = null, newPass
   }
 
   const code = String(crypto.randomInt(100000, 1000000));
-  await pool.query(`DELETE FROM profile_verifications WHERE resident_id = $1 AND purpose = $2`, [resident.resident_id, purpose]);
+  // Earlier codes stay valid until they expire (a resend or a slow email shouldn't make the first code fail).
+  // Only clear ones that are used up or expired, or a change to a different new email.
+  await pool.query(
+    `DELETE FROM profile_verifications WHERE resident_id = $1 AND purpose = $2
+       AND (consumed_at IS NOT NULL OR expires_at < NOW() OR new_email IS DISTINCT FROM $3)`,
+    [resident.resident_id, purpose, newEmail]);
+  if (purpose === 'password') {
+    // A new password request replaces the pending new password on every code still waiting
+    await pool.query(`UPDATE profile_verifications SET new_password_hash = $3 WHERE resident_id = $1 AND purpose = $2 AND consumed_at IS NULL`,
+      [resident.resident_id, purpose, newPasswordHash]);
+  }
   const { rows: [row] } = await pool.query(
     `INSERT INTO profile_verifications (resident_id, purpose, new_email, new_password_hash, code_hash, expires_at)
      VALUES ($1, $2, $3, $4, 'pending', $5) RETURNING verification_id`,
@@ -86,21 +96,29 @@ async function startChange({ resident, purpose, sendTo, newEmail = null, newPass
  * Throws an Error with .status on failure.
  */
 async function confirmChange({ residentId, purpose, code }) {
-  const { rows: [v] } = await pool.query(
-    `SELECT * FROM profile_verifications WHERE resident_id = $1 AND purpose = $2 AND consumed_at IS NULL
-     ORDER BY created_at DESC LIMIT 1`, [residentId, purpose]);
   const fail = (msg, status = 400) => { const e = new Error(msg); e.status = status; throw e; };
-  if (!v) fail('There is no pending change. Please start again.');
-  if (new Date(v.expires_at) < new Date()) fail('This code has expired. Please request a new one.');
-  if (v.attempts >= MAX_ATTEMPTS) fail('Too many incorrect attempts. Please request a new code.', 429);
-  if (!/^\d{6}$/.test(String(code || '').trim()) || hashCode(v.verification_id, String(code).trim()) !== v.code_hash) {
+  const entered = String(code || '').replace(/\D/g, '');   // ignore spaces or dashes from copy-paste
+  const { rows } = await pool.query(
+    `SELECT * FROM profile_verifications WHERE resident_id = $1 AND purpose = $2 AND consumed_at IS NULL
+     ORDER BY created_at DESC`, [residentId, purpose]);
+  if (!rows.length) fail('There is no pending change. Please start again.');
+  const live = rows.filter(v => new Date(v.expires_at) > new Date());
+  if (!live.length) fail('This code has expired. Please request a new one.');
+  const attempts = Math.max(...live.map(v => v.attempts));
+  if (attempts >= MAX_ATTEMPTS) fail('Too many incorrect attempts. Please request a new code.', 429);
+
+  // Any code that is still valid works (e.g. the first email arrived after a resend)
+  const match = entered.length === 6 && live.find(v => hashCode(v.verification_id, entered) === v.code_hash);
+  if (!match) {
     const { rows: [u] } = await pool.query(
-      `UPDATE profile_verifications SET attempts = attempts + 1 WHERE verification_id = $1 RETURNING attempts`, [v.verification_id]);
-    const left = MAX_ATTEMPTS - u.attempts;
+      `UPDATE profile_verifications SET attempts = attempts + 1
+       WHERE resident_id = $1 AND purpose = $2 AND consumed_at IS NULL RETURNING attempts`, [residentId, purpose]);
+    const left = MAX_ATTEMPTS - (u ? u.attempts : MAX_ATTEMPTS);
     fail(left > 0 ? `Incorrect code. ${left} attempt${left === 1 ? '' : 's'} left.` : 'Too many incorrect attempts. Please request a new code.', left > 0 ? 400 : 429);
   }
-  await pool.query(`UPDATE profile_verifications SET consumed_at = NOW() WHERE verification_id = $1`, [v.verification_id]);
-  return v;
+  // Use it up, along with any other code waiting for the same change
+  await pool.query(`UPDATE profile_verifications SET consumed_at = NOW() WHERE resident_id = $1 AND purpose = $2 AND consumed_at IS NULL`, [residentId, purpose]);
+  return match;
 }
 
 async function cancelChange(residentId, purpose) {
