@@ -38,14 +38,21 @@
     .ct-steps ol { margin: 0; padding-left: 20px; }
     .ct-steps li { color: #4a4345; line-height: 1.7; font-size: 14.5px; margin-bottom: 8px; }
     .ct-steps p { margin: 14px 0 0; font-size: 13.5px; color: var(--muted, #7a7173); line-height: 1.6; }
-    .ct-agency { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .ct-agency > div { padding: 18px 20px; }
-    .ct-agency > div + div { border-left: 1px solid var(--border, #e9e5e5); }
-    .ct-agency b { display: block; font-size: 13px; color: var(--muted, #7a7173); font-weight: 700; letter-spacing: .05em; }
-    .ct-agency span { font-weight: 700; color: var(--text, #1f1b1c); }
+    .ct-hotlines { padding: 20px 22px 8px; min-width: 0; }
+    .ct-hotlines h3 { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #7a7173); }
+    .ct-agency { margin: 0; }
+    .ct-agency > div { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 13px 0; }
+    .ct-agency > div + div { border-top: 1px solid var(--border, #e9e5e5); }
+    .ct-agency dt { font-weight: 700; color: var(--text, #1f1b1c); min-width: 0; }
+    .ct-agency dt small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted, #7a7173); }
+    .ct-agency dd { margin: 0; font-weight: 700; color: var(--text, #1f1b1c); min-width: 0; overflow-wrap: anywhere; text-align: right; }
+    .ct-agency dd small { font-weight: 500; font-size: 12px; color: var(--muted, #7a7173); margin-left: 4px; }
+    .ct-agency a { color: var(--primary, #9b3f4a); text-decoration: none; }
+    .ct-agency a:hover { text-decoration: underline; }
+    .ct-two > * { min-width: 0; }
     .ct-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
     @media (max-width: 900px) { .ct-grid, .ct-two { grid-template-columns: 1fr; } }
-    @media (max-width: 640px) { .ct-agency { grid-template-columns: 1fr; } .ct-agency > div + div { border-left: 0; border-top: 1px solid var(--border, #e9e5e5); } .ct-table th, .ct-table td { padding: 12px 14px; } }
+    @media (max-width: 640px) { .ct-table th, .ct-table td { padding: 12px 14px; } }
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=7" />
 </head>
@@ -115,13 +122,13 @@
             </ol>
             <p>For problems with the online system (logging in, requests or emails), include your name, email and transaction number so we can find your record quickly.</p>
           </div>
-          <div class="hp-card">
-            <div style="padding:18px 20px 4px"><b style="font-size:13px;color:var(--muted,#7a7173);letter-spacing:.05em">GOVERNMENT HOTLINES</b></div>
-            <div class="ct-agency">
-              <div><b>CCB</b><span>0908-881-6565</span><br><small style="color:var(--muted,#7a7173)">SMS</small></div>
-              <div><b>PCC</b><span>8888</span></div>
-              <div><b>ARTA</b><span><a href="mailto:complaints@arta.gov.ph" style="color:var(--primary,#9b3f4a)">complaints@arta.gov.ph</a></span></div>
-            </div>
+          <div class="hp-card ct-hotlines">
+            <h3>Government hotlines</h3>
+            <dl class="ct-agency">
+              <div><dt>CCB <small>Contact Center ng Bayan</small></dt><dd>0908-881-6565 <small>SMS</small></dd></div>
+              <div><dt>PCC <small>Presidential Complaint Center</small></dt><dd><a href="tel:8888">8888</a></dd></div>
+              <div><dt>ARTA <small>Anti-Red Tape Authority</small></dt><dd><a href="mailto:complaints@arta.gov.ph">complaints@arta.gov.ph</a></dd></div>
+            </dl>
           </div>
         </div>
       </section>
