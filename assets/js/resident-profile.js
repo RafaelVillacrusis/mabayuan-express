@@ -40,6 +40,16 @@
     $('pfAddress').textContent = me.address || '—';
     $('pfSince').textContent = me.created_at ? formatDate(me.created_at) : '—';
     $('pfEmail').textContent = me.email || '—';
+    $('pfHeroName').textContent = name || 'Resident';
+    $('pfAvatar').textContent = (String(me.first_name || 'R').charAt(0) + String(me.last_name || '').charAt(0)).toUpperCase();
+    const phoneDigits = String(me.phone_number || '').replace(/\D/g, '').replace(/^63/, '').replace(/^0/, '');
+    $('pfHeroSub').textContent = [me.email, /^9\d{9}$/.test(phoneDigits) ? '+63 ' + phoneDigits : ''].filter(Boolean).join('  ·  ') || ' ';
+    $('pfChipSince').textContent = me.created_at ? 'Member since ' + new Date(me.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'Resident';
+    const chip = $('pfChipId');
+    chip.hidden = false;
+    chip.textContent = me.has_valid_id ? 'Valid ID on file' : 'No valid ID on file';
+    chip.classList.toggle('warn', !me.has_valid_id);
+    $('pfId').textContent = me.has_valid_id ? (me.valid_id_type || 'On file') : 'Not on file';
     const num = String(me.phone_number || '').replace(/\D/g, '').replace(/^63/, '').replace(/^0/, '');
     $('pfPhone').value = /^9\d{9}$/.test(num) ? num : '';
 

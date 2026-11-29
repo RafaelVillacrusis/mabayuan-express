@@ -14,20 +14,32 @@
   <link rel="stylesheet" href="/assets/css/resident.css" />
   
   <style>
-    .pf-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:20px; align-items:start; }
-    .pf-col { display:grid; gap:20px; }
-    .pf-card { margin:0; padding:22px 24px; }
-    .pf-card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px; }
-    .pf-card-head h2 { margin:0; font-size:17px; }
-    .pf-card-head p { margin:4px 0 0; color:var(--muted); font-size:13px; }
-    .pf-info { display:grid; grid-template-columns:auto 1fr; gap:10px 16px; margin:0; font-size:14px; }
-    .pf-info dt { color:var(--muted); }
-    .pf-info dd { margin:0; font-weight:700; overflow-wrap:anywhere; }
+    .pf-hero { display:flex; align-items:center; gap:20px; flex-wrap:wrap; padding:24px 28px; margin:0 0 20px; background:linear-gradient(135deg,#8b1a22 0%,#b03040 100%); border:0; border-radius:18px; color:#fff; box-shadow:0 10px 30px -12px rgba(139,26,34,.45); }
+    .pf-hero:hover { box-shadow:0 10px 30px -12px rgba(139,26,34,.45); }
+    .pf-avatar { flex:0 0 72px; height:72px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.16); border:2px solid rgba(255,255,255,.45); font-size:26px; font-weight:800; letter-spacing:.02em; color:#fff; }
+    .pf-hero-main { flex:1 1 260px; min-width:0; }
+    .pf-hero-main h2 { margin:0; font-size:clamp(20px,2.4vw,26px); line-height:1.2; color:#fff !important; -webkit-text-fill-color:#fff; background:none; overflow-wrap:anywhere; }
+    .pf-hero-main h2::after { display:none !important; }
+    .pf-hero-sub { margin:6px 0 0; font-size:14px; color:rgba(255,255,255,.85); overflow-wrap:anywhere; }
+    .pf-chips { display:flex; gap:8px; flex-wrap:wrap; }
+    .pf-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); font-size:12.5px; font-weight:600; white-space:nowrap; }
+    .pf-chip.warn { background:#fff4e5; border-color:#ffd8a8; color:#8a4b00; }
+    .pf-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:start; }
+    .pf-col { display:grid; gap:20px; min-width:0; }
+    .pf-card { margin:0; padding:0; overflow:hidden; }
+    .pf-card-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px 22px; border-bottom:1px solid #f3e9ea; background:#fdfafa; }
+    .pf-card-head h2 { margin:0; font-size:16px; }
+    .pf-card-body { display:block; padding:20px 22px 22px; }
+    .pf-info { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0; }
+    .pf-field { padding:12px 14px; border:1px solid #f1e6e7; border-radius:12px; background:#fff; min-width:0; }
+    .pf-field.wide { grid-column:1 / -1; }
+    .pf-field dt { font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+    .pf-field dd { margin:0; font-size:14.5px; font-weight:700; color:var(--text,#1f1b1c); overflow-wrap:anywhere; line-height:1.45; }
     .pf-note { margin:16px 0 0; padding:10px 12px; background:#fdf8f8; border:1px solid #f3e9ea; border-radius:10px; font-size:12.5px; color:#5b4648; }
-    .pf-current { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 12px; background:#fdf8f8; border:1px solid #f3e9ea; border-radius:10px; font-size:14px; }
+    .pf-current { margin:0; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 12px; background:#fdf8f8; border:1px solid #f3e9ea; border-radius:10px; font-size:14px; }
     .pf-current span { color:var(--muted); }
     .pf-current strong { overflow-wrap:anywhere; }
-    .pf-step { margin-top:14px; padding-top:14px; border-top:1px solid #f3e9ea; }
+    .pf-step { margin-top:16px; padding-top:16px; border-top:1px dashed #eadcdd; }
     .pf-card [hidden] { display:none !important; }
     .pf-step .input { width:100%; box-sizing:border-box; }
     .pf-step .input.bad, #pfPhone.bad { border-color:#dc2626; }
@@ -48,7 +60,7 @@
     .pf-rules li.ok { color:#16653a; }
     .pf-rules li.ok::before { content:'✓ '; font-weight:800; }
     @media (max-width:900px) { .pf-grid { grid-template-columns:minmax(0,1fr); } }
-    @media (max-width:520px) { .pf-card { padding:18px 16px; } .pf-card-head { flex-direction:column; } .pf-rules { grid-template-columns:1fr; } }
+    @media (max-width:520px) { .pf-hero { padding:20px 18px; gap:14px; } .pf-avatar { flex-basis:56px; height:56px; font-size:20px; } .pf-card-head, .pf-card-body { padding-left:16px; padding-right:16px; } .pf-info { grid-template-columns:1fr; } .pf-rules { grid-template-columns:1fr; } }
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=7" />
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
@@ -87,24 +99,39 @@
         </div>
       </div>
 
-      <div class="pf-grid">
-        <section class="panel pf-card">
-          <div class="pf-card-head"><div><h2>Personal information</h2></div></div>
-          <dl class="pf-info">
-            <dt>Full name</dt><dd id="pfName">—</dd>
-            <dt>Birth date</dt><dd id="pfBirth">—</dd>
-            <dt>Gender</dt><dd id="pfGender">—</dd>
-            <dt>Address</dt><dd id="pfAddress">—</dd>
-            <dt>Member since</dt><dd id="pfSince">—</dd>
-          </dl>
-          <p class="pf-note">To correct your name, birth date or address, visit the Barangay Hall.</p>
-        </section>
+      <section class="panel pf-hero" aria-label="Account summary">
+        <div class="pf-avatar" id="pfAvatar" aria-hidden="true">R</div>
+        <div class="pf-hero-main">
+          <h2 id="pfHeroName">Resident</h2>
+          <p class="pf-hero-sub" id="pfHeroSub">&nbsp;</p>
+        </div>
+        <div class="pf-chips">
+          <span class="pf-chip" id="pfChipSince">Member since —</span>
+          <span class="pf-chip" id="pfChipId" hidden></span>
+        </div>
+      </section>
 
+      <div class="pf-grid">
         <div class="pf-col">
+          <section class="panel pf-card">
+            <div class="pf-card-head"><h2>Personal information</h2></div>
+            <div class="pf-card-body">
+              <dl class="pf-info">
+                <div class="pf-field wide"><dt>Full name</dt><dd id="pfName">—</dd></div>
+                <div class="pf-field"><dt>Birth date</dt><dd id="pfBirth">—</dd></div>
+                <div class="pf-field"><dt>Gender</dt><dd id="pfGender">—</dd></div>
+                <div class="pf-field wide"><dt>Address</dt><dd id="pfAddress">—</dd></div>
+                <div class="pf-field"><dt>Valid ID</dt><dd id="pfId">—</dd></div>
+                <div class="pf-field"><dt>Member since</dt><dd id="pfSince">—</dd></div>
+              </dl>
+              <p class="pf-note">To correct your name, birth date or address, visit the Barangay Hall.</p>
+            </div>
+          </section>
+
           <!-- Contact number -->
           <section class="panel pf-card">
-            <div class="pf-card-head"><div><h2>Contact number</h2></div></div>
-            <form id="contactForm" novalidate>
+            <div class="pf-card-head"><h2>Contact number</h2></div>
+            <form id="contactForm" class="pf-card-body" novalidate>
               <label class="form-label" for="pfPhone">Mobile number</label>
               <div class="ph-phone-wrap">
                 <div class="ph-phone-prefix">🇵🇭 +63</div>
@@ -115,13 +142,16 @@
               <div class="pf-actions"><button class="btn btn-small" type="submit" id="contactSave">Save number</button></div>
             </form>
           </section>
+        </div>
 
+        <div class="pf-col">
           <!-- Email -->
           <section class="panel pf-card">
             <div class="pf-card-head">
-              <div><h2>Email address</h2></div>
+              <h2>Email address</h2>
               <button type="button" class="btn btn-small btn-ghost" id="emailStartBtn">Change email</button>
             </div>
+            <div class="pf-card-body">
             <div class="pf-current"><span>Current email</span><strong id="pfEmail">—</strong></div>
 
             <form id="emailForm" class="pf-step" novalidate hidden>
@@ -146,14 +176,17 @@
                 <button class="btn btn-small" type="submit" id="emailVerify">Verify &amp; change email</button>
               </div>
             </form>
+            </div>
           </section>
 
           <!-- Password -->
           <section class="panel pf-card">
             <div class="pf-card-head">
-              <div><h2>Password</h2></div>
+              <h2>Password</h2>
               <button type="button" class="btn btn-small btn-ghost" id="pwStartBtn">Change password</button>
             </div>
+            <div class="pf-card-body">
+            <p class="pf-current"><span>Password</span><strong>••••••••</strong></p>
 
             <form id="pwForm" class="pf-step" novalidate hidden>
               <label class="form-label" for="pfCurPw">Current password</label>
@@ -186,6 +219,7 @@
               </div>
             </form>
             <div class="pf-msg ok" id="pwDone" role="status" hidden></div>
+            </div>
           </section>
         </div>
       </div>
@@ -200,6 +234,6 @@
   <script src="/assets/js/common.js?v=11"></script>
   <script src="/assets/js/resident-shell.js"></script>
   <script src="/assets/js/ai-chat.js" defer></script>
-  <script src="/assets/js/resident-profile.js?v=1"></script>
+  <script src="/assets/js/resident-profile.js?v=2"></script>
 </body>
 </html>

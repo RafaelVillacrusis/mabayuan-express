@@ -115,7 +115,8 @@ router.get('/api/announcements/:id/image', async (req, res) => {
 router.get('/api/resident/profile', requireResident, async (req, res) => {
   const result = await pool.query(
     `SELECT resident_id, first_name, middle_name, last_name, suffix, email, phone_number,
-            address, birth_date, gender, created_at
+            address, birth_date, gender, created_at, valid_id_type,
+            (valid_id_path IS NOT NULL AND valid_id_path <> '' AND valid_id_path NOT LIKE 'missing:%') AS has_valid_id
      FROM residents
      WHERE resident_id = $1
      LIMIT 1`,
