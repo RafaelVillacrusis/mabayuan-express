@@ -27,3 +27,6 @@ CREATE TABLE IF NOT EXISTS profile_verifications (
   created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_profile_verif_resident ON profile_verifications (resident_id, purpose);
+
+-- Pick-up time for released documents (office hours Mon–Fri 8:00 AM–4:30 PM)
+ALTER TABLE requests ADD COLUMN IF NOT EXISTS release_time TIME;

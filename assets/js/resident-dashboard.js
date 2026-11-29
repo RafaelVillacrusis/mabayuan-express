@@ -64,7 +64,7 @@ async function loadResidentRequests() {
         <td>${escapeHtml(row.document_name)}</td>
         <td>${peso(row.price_at_request)}</td>
         <td>${formatDate(row.suggested_release_date)}</td>
-        <td>${formatDate(row.release_date)}</td>
+        <td>${formatReleaseWhen(row.release_date, row.release_time)}</td>
         <td><span class="status-pill status-${statusClass}">${escapeHtml(displayStatus)}</span></td>
         <td>${formatDate(row.updated_at || row.created_at)}</td>
         <td>${actions}</td>

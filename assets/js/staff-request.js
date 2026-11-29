@@ -9,12 +9,13 @@ async function loadRequest() {
   document.getElementById('requestDocument').textContent = req.document_name;
   document.getElementById('requestPrice').textContent = peso(req.price_at_request);
   document.getElementById('requestSuggested').textContent = formatDate(req.suggested_release_date);
-  document.getElementById('requestRelease').textContent = formatDate(req.release_date);
+  document.getElementById('requestRelease').textContent = formatReleaseWhen(req.release_date, req.release_time);
   document.getElementById('requestStatus').textContent = req.status;
   document.getElementById('requestPurpose').textContent = req.purpose || '-';
   renderRequestValidId(req, 'staff');
   const initial = req.release_date || req.suggested_release_date;
   setReleaseDate(initial ? new Date(initial).toISOString().slice(0, 10) : '');
+  fillTimeSlots(req.release_time || '09:00');
   document.getElementById('staffNotesRelease').value = req.staff_notes || '';
   document.getElementById('staffNotesClaim').value = req.staff_notes || '';
   document.getElementById('printReportLink').href = `/staff/request/${requestId}/report`;
@@ -41,6 +42,7 @@ document.addEventListener('DOMContentLoaded', async()=>{
   document.getElementById('releaseDatePicker').min = todayPHT;
   const current = document.getElementById('releaseDateInput').value;
   if (!current || current < todayPHT) setReleaseDate(todayPHT);
+  if (!isWeekdayIso(document.getElementById('releaseDateInput').value)) setReleaseDate(nextWeekdayIso(document.getElementById('releaseDateInput').value));
   setupReleaseDateField(todayPHT);
 
   // Intercept release form — validate date before submitting
@@ -50,6 +52,12 @@ document.addEventListener('DOMContentLoaded', async()=>{
     if (problem) {
       showReleaseHint(problem, 'bad');
       document.getElementById('releaseDateText').focus();
+      return;
+    }
+    const timeProblem = checkReleaseTime(todayPHT);
+    if (timeProblem) {
+      showReleaseHint(timeProblem, 'bad');
+      document.getElementById('releaseTime').focus();
       return;
     }
     const btn = document.getElementById('releaseBtn');
@@ -87,12 +95,12 @@ function renderRequestHeader(req) {
     li.classList.toggle('current', i === step + 1 && req.status !== 'Claimed' && req.status !== 'Declined');
   });
   document.getElementById('pgSubmitted').textContent = req.created_at ? formatDate(req.created_at) : '';
-  if (req.release_date) document.getElementById('pgReady').textContent = `Release ${formatDate(req.release_date)}`;
+  if (req.release_date) document.getElementById('pgReady').textContent = `Release ${formatReleaseWhen(req.release_date, req.release_time)}`;
 
   const next = document.getElementById('stNext');
   const msgs = {
     'Approved': ['📅 Next step: set the release date', 'Pick a date below. The resident will be emailed that their document is ready for pickup.'],
-    'Ready for Pickup': ['✅ Next step: mark as claimed when picked up', `The resident can pick up the document${req.release_date ? ' from ' + formatDate(req.release_date) : ''}. Mark it as claimed once they have it.`],
+    'Ready for Pickup': ['✅ Next step: mark as claimed when picked up', `The resident can pick up the document${req.release_date ? ' on ' + formatReleaseWhen(req.release_date, req.release_time) : ''} (office hours: ${OFFICE_HOURS_LABEL}). Mark it as claimed once they have it.`],
     'Claimed': ['🎉 Completed', 'This document has been picked up. No further action is needed.'],
   };
   const m = msgs[req.status];
@@ -185,6 +193,7 @@ function checkReleaseDate(minIso) {
   if (!/^\d{2}\/\d{2}\/\d{2}$/.test(text)) return 'Use the format mm/dd/yy, e.g. 11/25/26.';
   if (!iso) return `${text} is not a valid date.`;
   if (iso < minIso) return `The release date can't be in the past. Choose ${isoToMdy(minIso)} or later.`;
+  if (!isWeekdayIso(iso)) return `${longDate(iso).split(',')[0]} is a weekend. Documents are released ${OFFICE_HOURS_LABEL}.`;
   return '';
 }
 function setupReleaseDateField(minIso) {
@@ -208,4 +217,29 @@ function setupReleaseDateField(minIso) {
     const problem = checkReleaseDate(minIso);
     if (problem) showReleaseHint(problem, 'bad');
   });
+}
+
+/* ── Pick-up time: office hours only (8:00 AM – 4:30 PM, every 30 minutes) ── */
+const isWeekdayIso = iso => { const d = new Date(iso + 'T12:00:00Z').getUTCDay(); return d >= 1 && d <= 5; };
+function nextWeekdayIso(iso) {
+  const d = new Date(iso + 'T12:00:00Z');
+  do { d.setUTCDate(d.getUTCDate() + 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+  return d.toISOString().slice(0, 10);
+}
+function fillTimeSlots(selected) {
+  const sel = document.getElementById('releaseTime');
+  const slots = [];
+  for (let m = 8 * 60; m <= 16 * 60 + 30; m += 30) slots.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  const pick = slots.includes(selected) ? selected : '09:00';
+  sel.innerHTML = slots.map(t => `<option value="${t}"${t === pick ? ' selected' : ''}>${formatTime12(t)}</option>`).join('');
+}
+/** Returns an error message, or '' when the chosen time is fine (not already past if the date is today). */
+function checkReleaseTime(todayIso) {
+  const t = document.getElementById('releaseTime').value;
+  if (!t || t < '08:00' || t > '16:30') return 'Please choose a pick-up time between 8:00 AM and 4:30 PM.';
+  if (document.getElementById('releaseDateInput').value === todayIso) {
+    const nowPHT = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(11, 16);
+    if (t <= nowPHT) return 'That time has already passed today. Choose a later time or another day.';
+  }
+  return '';
 }

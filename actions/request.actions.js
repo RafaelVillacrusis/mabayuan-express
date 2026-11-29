@@ -20,6 +20,49 @@ function addDays(dateInput, days) {
   return date;
 }
 
+// Barangay office hours for releasing documents: Monday–Friday, 8:00 AM – 4:30 PM (Philippine time)
+const OFFICE_HOURS = { open: '08:00', close: '16:30', label: 'Monday to Friday, 8:00 AM – 4:30 PM' };
+
+/** Day of week (0 = Sunday) for a "YYYY-MM-DD" date. */
+function weekdayOf(ymd) {
+  return new Date(`${ymd}T12:00:00Z`).getUTCDay();
+}
+const isWeekday = ymd => { const d = weekdayOf(ymd); return d >= 1 && d <= 5; };
+
+/** Add N working days (Mon–Fri) to a date; 0 days lands on the same day or the next weekday. */
+function addBusinessDays(dateInput, days) {
+  const date = new Date(dateInput);
+  date.setHours(0, 0, 0, 0);
+  const isWork = d => d.getDay() >= 1 && d.getDay() <= 5;
+  while (!isWork(date)) date.setDate(date.getDate() + 1);
+  let left = Number(days || 0);
+  while (left > 0) {
+    date.setDate(date.getDate() + 1);
+    if (isWork(date)) left -= 1;
+  }
+  return date;
+}
+
+/** "HH:MM" within office hours? */
+function isWithinOfficeHours(hhmm) {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(hhmm || '') && hhmm >= OFFICE_HOURS.open && hhmm <= OFFICE_HOURS.close;
+}
+
+/** "14:30" → "2:30 PM" */
+function formatTime12(hhmm) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm || ''));
+  if (!m) return '';
+  const h = Number(m[1]);
+  return `${((h + 11) % 12) + 1}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/** "2026-12-01", "09:00" → "Tuesday, December 1, 2026 at 9:00 AM" */
+function formatRelease(ymd, hhmm) {
+  if (!ymd) return '';
+  const date = new Date(`${String(ymd).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-PH', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  return hhmm ? `${date} at ${formatTime12(hhmm)}` : date;
+}
+
 function toDateInput(value) {
   if (!value) return null;
   const d = new Date(value);
@@ -131,6 +174,7 @@ async function getRequestsByRole(role, filter = 'all') {
   let sql = `
     SELECT
       r.*,
+      to_char(r.release_time, 'HH24:MI') AS release_time,
       res.last_name || ', ' || res.first_name AS resident_name,
       res.gender
     FROM requests r
@@ -165,6 +209,7 @@ async function getRequestById(requestId) {
       r.status,
       r.suggested_release_date,
       r.release_date,
+      to_char(r.release_time, 'HH24:MI') AS release_time,
       r.captain_notes,
       r.staff_notes,
       r.processed_by,
@@ -230,6 +275,12 @@ async function getRoleCounts(role) {
 module.exports = {
   generateTransactionNumber,
   addDays,
+  addBusinessDays,
+  isWeekday,
+  isWithinOfficeHours,
+  formatTime12,
+  formatRelease,
+  OFFICE_HOURS,
   toDateInput,
   createRequestLog,
   getAvailableDocuments,

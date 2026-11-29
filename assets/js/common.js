@@ -202,11 +202,11 @@ function renderRequestValidId(req, role) {
   const box = document.getElementById('validIdBody');
   if (!box) return;
   if (!req.has_valid_id) {
-    box.innerHTML = '<p class="rq-id-missing">⚠️ No valid ID was uploaded with this request. Ask the resident to present one when claiming.</p>';
+    box.innerHTML = '<p class="rq-id-missing">⚠️ This resident has no valid ID on file from registration. Ask them to present one when claiming.</p>';
     return;
   }
   const url = `/api/${role}/requests/${encodeURIComponent(req.request_id)}/valid-id`;
-  const type = req.valid_id_type || 'ID from registration (type not specified)';
+  const type = req.valid_id_type || 'Type not specified';
   box.innerHTML = `
     <div class="rq-id-type"><span>ID type</span><strong>${escapeHtml(type)}</strong></div>
     <a class="rq-id-frame" href="${url}" target="_blank" rel="noopener" title="Open full size">
@@ -214,7 +214,7 @@ function renderRequestValidId(req, role) {
       <span class="rq-id-pdf" hidden>📄 PDF file — open to view</span>
     </a>
     <div class="button-row" style="margin-top:10px"><a class="btn btn-small btn-ghost" href="${url}" target="_blank" rel="noopener">🔍 Open full size</a></div>
-    <p class="rq-id-tip">Check that the name and photo match the resident and that the ID is not expired.</p>`;
+    <p class="rq-id-tip">This is the valid ID the resident submitted when registering. Check that the name and photo match and that it is not expired.</p>`;
   const img = box.querySelector('img');
   img.addEventListener('error', () => {
     // Not an image (PDF) or the file is gone — find out which
@@ -240,3 +240,18 @@ function genderPill(gender) {
 function genderSortKey(gender) {
   return { Female: '1', Male: '2', 'Prefer not to say': '3' }[gender] || '9';
 }
+
+
+/** "14:30" → "2:30 PM" */
+function formatTime12(hhmm) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm || ''));
+  if (!m) return '';
+  const h = Number(m[1]);
+  return `${((h + 11) % 12) + 1}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
+}
+/** Release date with its pick-up time when set, e.g. "12/1/2026, 9:00 AM". */
+function formatReleaseWhen(date, time) {
+  if (!date) return formatDate(date);
+  return time ? `${formatDate(date)}, ${formatTime12(time)}` : formatDate(date);
+}
+const OFFICE_HOURS_LABEL = 'Monday to Friday, 8:00 AM – 4:30 PM';

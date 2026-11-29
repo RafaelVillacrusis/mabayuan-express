@@ -51,7 +51,7 @@ function renderHeader(req) {
   document.getElementById('pgDecisionLabel').textContent = declined ? 'Declined' : pending ? 'Captain decision' : 'Captain approved';
   document.getElementById('pgDecision').textContent = pending ? 'Waiting for you' : declined ? 'Request ended' : 'Sent to staff';
   if (declined) document.querySelectorAll('#stProgress li').forEach((li, i) => { if (i > 1) li.style.opacity = '.4'; });
-  if (req.release_date) document.getElementById('pgReady').textContent = `Release ${formatDate(req.release_date)}`;
+  if (req.release_date) document.getElementById('pgReady').textContent = `Release ${formatReleaseWhen(req.release_date, req.release_time)}`;
 
   // Next step / outcome
   const next = document.getElementById('stNext');
@@ -59,7 +59,7 @@ function renderHeader(req) {
     ? ['⚖️ This request needs your decision', 'Check the resident details, purpose and valid ID, then approve or decline below.']
     : declined ? ['✖ You declined this request', 'The resident was notified by email. No further action is needed.']
     : req.status === 'Approved' ? ['✓ Approved — waiting for staff', 'Staff will set a release date and notify the resident.']
-    : req.status === 'Ready for Pickup' ? ['📦 Ready for pickup', `The resident can claim the document${req.release_date ? ' from ' + formatDate(req.release_date) : ''}.`]
+    : req.status === 'Ready for Pickup' ? ['📦 Ready for pickup', `The resident can claim the document${req.release_date ? ' on ' + formatReleaseWhen(req.release_date, req.release_time) : ''}.`]
     : req.status === 'Claimed' ? ['🎉 Completed', 'The resident has picked up the document.'] : null;
   next.hidden = !msg;
   if (msg) {

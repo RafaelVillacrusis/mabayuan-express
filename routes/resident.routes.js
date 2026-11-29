@@ -11,6 +11,7 @@ const {
   getResidentRequests,
   generateTransactionNumber,
   addDays,
+  addBusinessDays,
   toDateInput,
   createRequestLog
 } = require('../actions/request.actions');
@@ -252,7 +253,7 @@ router.get('/api/resident/requests', requireResident, async (req, res) => {
 });
 
 /* ================= CREATE REQUEST ================= */
-// Multipart form with the resident's valid ID. Responds with JSON so the form keeps its values on error.
+// Multipart form (fields only). Responds with JSON so the form keeps its values on error.
 const requestUpload = upload.single('valid_id');
 router.post('/api/resident/requests', requireResident, (req, res, next) => {
   requestUpload(req, res, err => {
@@ -263,10 +264,9 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
     next();
   });
 }, async (req, res) => {
-  let storedIdPath = null;
   try {
     const residentId = req.session.resident.resident_id;
-    const { document_id, contact_number, purpose, purpose_details, valid_id_type } = req.body;
+    const { document_id, contact_number, purpose, purpose_details } = req.body;
     const fail = (error, field) => res.status(400).json({ error, field });
 
     // Validate contact number — must be 11 digits starting with 09
@@ -276,10 +276,6 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
     }
     if (!purpose) return fail('Please choose the purpose of your request.', 'purpose');
 
-    // Valid ID — required for every request
-    if (!VALID_ID_TYPES.includes(valid_id_type)) return fail('Please select the type of valid ID you are uploading.', 'valid_id_type');
-    if (!req.file) return fail('Please upload a photo of your valid ID.', 'valid_id');
-    if (!ALLOWED_UPLOAD_MIME.test(req.file.mimetype)) return fail('Your valid ID must be an image (JPG, PNG, GIF, WEBP) or a PDF.', 'valid_id');
 
     // Document
     const docResult = await pool.query(
@@ -293,19 +289,17 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
     if (!documentRow) return fail('The selected document is not available. Please choose another one.', 'document_id');
 
     // Resident
+    // The valid ID checked by staff at registration is used for every request
     const residentResult = await pool.query(
-      `SELECT phone_number FROM residents WHERE resident_id = $1 LIMIT 1`,
+      `SELECT phone_number, valid_id_path, valid_id_type FROM residents WHERE resident_id = $1 LIMIT 1`,
       [residentId]
     );
     const resident = residentResult.rows[0] || {};
 
-    storedIdPath = await uploadToStorage(req.file, 'requests', `resident-${residentId}`);
-    if (!storedIdPath) return res.status(500).json({ error: 'We could not save your valid ID. Please try again.', field: 'valid_id' });
-
     const transactionNo = generateTransactionNumber();
     const combinedPurpose = [purpose, purpose_details].filter(Boolean).join(' - ');
     const suggestedReleaseDate = toDateInput(
-      addDays(new Date(), documentRow.processing_days)
+      addBusinessDays(new Date(), documentRow.processing_days)
     );
 
     const insertResult = await pool.query(
@@ -326,20 +320,19 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
         transactionNo,
         combinedPurpose || null,
         contact_number || resident.phone_number || null,
-        storedIdPath,
-        valid_id_type
+        resident.valid_id_path || null,
+        resident.valid_id_type || null
       ]
     );
 
     const requestId = insertResult.rows[0].request_id;
-    storedIdPath = null; // saved with the request — keep the file
 
     await createRequestLog({
       requestId,
       actionType: 'CREATE',
       newStatus: 'Pending Approval',
       newReleaseDate: suggestedReleaseDate,
-      remarks: `Resident submitted a new request with a ${valid_id_type}.`,
+      remarks: 'Resident submitted a new request.',
       changedByRole: 'resident'
     });
 
@@ -358,7 +351,7 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
       targetId: requestId,
       action: 'REQUEST_SUBMITTED',
       description: `Resident submitted ${documentRow.document_name} request with transaction ${transactionNo}.`,
-      metadata: { resident_id: residentId, suggested_release_date: suggestedReleaseDate, valid_id_type }
+      metadata: { resident_id: residentId, suggested_release_date: suggestedReleaseDate }
     });
 
     refreshRoleDashboards('captain', 'system_admin', 'staff');
@@ -366,7 +359,6 @@ router.post('/api/resident/requests', requireResident, (req, res, next) => {
 
   } catch (error) {
     console.error(error);
-    if (storedIdPath) removeFromStorage(storedIdPath); // request wasn't saved — don't leave the file behind
     res.status(500).json({ error: 'Could not submit your request. Please try again.' });
   }
 });

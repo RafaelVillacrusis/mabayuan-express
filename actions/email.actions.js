@@ -378,12 +378,12 @@ async function sendReadyForPickupEmail({ firstName, lastName, email, documentNam
                         <tr><td style="font-size:14px;color:#2b1a1c;font-family:monospace;padding-bottom:14px;">${transactionNo}</td></tr>
                         <tr><td style="font-size:12px;color:#9a7a7d;font-weight:700;text-transform:uppercase;padding-bottom:4px;">Document</td></tr>
                         <tr><td style="font-size:14px;color:#2b1a1c;padding-bottom:14px;">${documentName}</td></tr>
-                        <tr><td style="font-size:12px;color:#9a7a7d;font-weight:700;text-transform:uppercase;padding-bottom:4px;">Scheduled Release Date</td></tr>
+                        <tr><td style="font-size:12px;color:#9a7a7d;font-weight:700;text-transform:uppercase;padding-bottom:4px;">Pick-up Date &amp; Time</td></tr>
                         <tr><td style="font-size:16px;font-weight:700;color:#8b2131;">${releaseDate}</td></tr>
                       </table>
                     </div>
                     <div style="background:#e8f5ee;border-radius:8px;padding:14px 18px;margin-bottom:24px;font-size:13px;color:#2e5e2e;line-height:1.6;">
-                      📍 Please bring a valid ID when claiming your document at the <strong>Barangay Mabayuan Office</strong>.
+                      📍 Claim your document at the <strong>Barangay Mabayuan Office</strong> and bring the valid ID you registered with.<br>🕗 Office hours: <strong>Monday to Friday, 8:00 AM – 4:30 PM</strong>.
                     </div>
                     <p style="margin:0;font-size:13px;color:#aaa;text-align:center;">
                       If you have questions, please contact the barangay office directly.

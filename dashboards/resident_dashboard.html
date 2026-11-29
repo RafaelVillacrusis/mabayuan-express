@@ -277,7 +277,7 @@
           <li><div><strong>Submit a request</strong>Choose a document and its purpose.</div></li>
           <li><div><strong>Staff review</strong>Barangay staff or the admin check your request and valid ID.</div></li>
           <li><div><strong>Processing</strong>Staff prepare your document and set a release date.</div></li>
-          <li><div><strong>Pick up</strong>Claim it at the Barangay Hall with your transaction number.</div></li>
+          <li><div><strong>Pick up</strong>Claim it at the Barangay Hall, Monday to Friday, 8:00 AM – 4:30 PM, with your transaction number.</div></li>
         </ol>
       </section>
       <section class="filter-grid">
@@ -336,10 +336,10 @@
     <button type="button" data-nav="assistant"><span class="rs-ico" aria-hidden="true">💬</span>Assistant</button>
   </nav>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/assets/js/common.js"></script>
+  <script src="/assets/js/common.js?v=7"></script>
   <script src="/assets/js/resident-shell.js"></script>
   <script src="/assets/js/ai-chat.js" defer></script>
-  <script src="/assets/js/resident-dashboard.js"></script>
+  <script src="/assets/js/resident-dashboard.js?v=7"></script>
   <script>
     // ── Details Modal ──────────────────────────────────────────
     function openDetails(requestId, isPending) {
@@ -367,7 +367,7 @@
         <div class="details-row"><span class="dr-label">Purpose</span><span class="dr-val">${escapeHtml(d.purpose||'-')}</span></div>
         <div class="details-row"><span class="dr-label">Contact No.</span><span class="dr-val">${escapeHtml(d.contact_number||'-')}</span></div>
         <div class="details-row"><span class="dr-label">Suggested Release</span><span class="dr-val">${formatDate(d.suggested_release_date)}</span></div>
-        <div class="details-row"><span class="dr-label">Release Date</span><span class="dr-val">${formatDate(d.release_date)}</span></div>
+        <div class="details-row"><span class="dr-label">Pick-up</span><span class="dr-val">${d.release_date ? formatReleaseWhen(d.release_date, d.release_time) + '<br><small style="color:var(--muted);font-weight:500">Office hours: Mon–Fri, 8:00 AM – 4:30 PM</small>' : formatDate(d.release_date)}</span></div>
         <div class="details-row"><span class="dr-label">Staff Notes</span><span class="dr-val">${escapeHtml(d.staff_notes||'None')}</span></div>
         <div class="details-row"><span class="dr-label">Captain Notes</span><span class="dr-val">${escapeHtml(d.captain_notes||'None')}</span></div>
         <div class="details-row"><span class="dr-label">Date Submitted</span><span class="dr-val">${formatDateTime(d.created_at)}</span></div>

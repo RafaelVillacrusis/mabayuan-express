@@ -87,7 +87,7 @@ function renderStaffQueue() {
     <td>${genderPill(row.gender)}</td>
     <td>${escapeHtml(row.document_name)}</td>
     <td>${formatDate(row.suggested_release_date)}</td>
-    <td>${formatDate(row.release_date)}</td>
+    <td>${formatReleaseWhen(row.release_date, row.release_time)}</td>
     <td><span class="status-pill status-${row.status.toLowerCase().replace(/[^a-z]+/g,'-')}">${escapeHtml(row.status)}</span></td>
     <td><a class="btn btn-small" href="/staff/request/${row.request_id}">Open</a></td>
   </tr>`);

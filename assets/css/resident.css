@@ -187,3 +187,8 @@
 /* Announcement images */
 .an-img, .rd-ann-img { display:block; width:100%; max-width:520px; max-height:320px; object-fit:cover; border-radius:12px; border:1px solid var(--border); margin:8px 0; background:#f3ecec; }
 .rd-ann-img { max-height:180px; }
+
+/* Office hours note on the request form */
+.rq-hours { margin:16px 0 0; padding:12px 14px; border-radius:12px; background:#eef6ff; border:1px solid #c9defa; color:#1e3a5f; font-size:13px; line-height:1.5; }
+.rq-hours strong { display:block; font-size:13.5px; margin-bottom:2px; }
+.rq-hours span { color:#4a6585; font-size:12px; }

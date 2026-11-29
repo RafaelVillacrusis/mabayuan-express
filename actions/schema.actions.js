@@ -13,6 +13,7 @@ async function ensureSchema() {
       ALTER TABLE residents ADD COLUMN IF NOT EXISTS gender VARCHAR(20);
       ALTER TABLE requests  ADD COLUMN IF NOT EXISTS valid_id_path TEXT;
       ALTER TABLE requests  ADD COLUMN IF NOT EXISTS valid_id_type VARCHAR(80);
+      ALTER TABLE requests  ADD COLUMN IF NOT EXISTS release_time TIME;
 
       -- Announcements: schedule in advance and expire on a chosen date
       ALTER TABLE captain_messages ADD COLUMN IF NOT EXISTS publish_at  TIMESTAMPTZ;

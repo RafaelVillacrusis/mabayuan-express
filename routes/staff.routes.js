@@ -4,7 +4,7 @@ const fs = require('fs');
 const pool = require('../db');
 const supabase = require('../supabase');
 const { requireRole } = require('../middleware/auth');
-const { getRoleCounts, getRequestsByRole, getRequestById, getRequestLogs, createRequestLog, toDateInput } = require('../actions/request.actions');
+const { getRoleCounts, getRequestsByRole, getRequestById, getRequestLogs, createRequestLog, toDateInput, isWeekday, isWithinOfficeHours, formatRelease, OFFICE_HOURS } = require('../actions/request.actions');
 const {
   getPendingResidents,
   getAllResidents,
@@ -548,22 +548,33 @@ router.post('/api/staff/residents/:id/decline', requireRole('staff'), async (req
 router.post('/api/staff/requests/:id/set-release', requireRole('staff'), async (req, res) => {
   try {
     const requestId = req.params.id;
-    const { release_date, staff_notes } = req.body;
+    const { release_date, release_time, staff_notes } = req.body;
     const request = await getRequestById(requestId);
     if (!request) return res.status(404).send('Request not found.');
 
-    // Prevent past dates — compare as date strings (YYYY-MM-DD) in PHT (UTC+8)
+    // Release must be on a weekday, during office hours, and not in the past (Philippine time, UTC+8)
     const nowPHT = new Date(Date.now() + 8 * 60 * 60 * 1000);
     const today = nowPHT.toISOString().slice(0, 10);
-    if (!release_date || release_date < today) {
+    const nowTime = nowPHT.toISOString().slice(11, 16);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(release_date || '') || release_date < today) {
       return res.status(400).json({ error: `Release date cannot be in the past. Today is ${today}.` });
     }
+    if (!isWeekday(release_date)) {
+      return res.status(400).json({ error: `Documents are released ${OFFICE_HOURS.label}. Please choose a weekday.` });
+    }
+    if (!isWithinOfficeHours(release_time)) {
+      return res.status(400).json({ error: `Please choose a pick-up time between 8:00 AM and 4:30 PM.` });
+    }
+    if (release_date === today && release_time <= nowTime) {
+      return res.status(400).json({ error: 'That pick-up time has already passed today. Please choose a later time or another day.' });
+    }
+    const releaseText = formatRelease(release_date, release_time);
 
     await pool.query(
       `UPDATE requests
-       SET release_date = $1, staff_notes = $2, status = 'Ready for Pickup', processed_by = $3, updated_at = NOW()
-       WHERE request_id = $4`,
-      [release_date, staff_notes || request.staff_notes || null, req.session.user.user_id, requestId]
+       SET release_date = $1, release_time = $2, staff_notes = $3, status = 'Ready for Pickup', processed_by = $4, updated_at = NOW()
+       WHERE request_id = $5`,
+      [release_date, release_time, staff_notes || request.staff_notes || null, req.session.user.user_id, requestId]
     );
 
     await createRequestLog({
@@ -582,11 +593,11 @@ router.post('/api/staff/requests/:id/set-release', requireRole('staff'), async (
       residentId: request.resident_id,
       requestId,
       title: 'Release date set',
-      message: `${request.document_name} is ready for pickup on ${release_date}.`,
+      message: `${request.document_name} is ready for pickup on ${releaseText}. Office hours: ${OFFICE_HOURS.label}.`,
       actorUserId: req.session.user.user_id,
       actorRole: 'staff',
       eventType: 'SET_RELEASE_DATE_NOTIFICATION',
-      auditMeta: { old_release_date: request.release_date, new_release_date: release_date }
+      auditMeta: { old_release_date: request.release_date, new_release_date: release_date, release_time }
     });
 
     // Send email notification to resident
@@ -595,7 +606,7 @@ router.post('/api/staff/requests/:id/set-release', requireRole('staff'), async (
       lastName: request.last_name,
       email: request.email,
       documentName: request.document_name,
-      releaseDate: release_date,
+      releaseDate: releaseText,
       transactionNo: request.transaction_no
     });
 
@@ -605,13 +616,14 @@ router.post('/api/staff/requests/:id/set-release', requireRole('staff'), async (
       targetType: 'request',
       targetId: requestId,
       action: 'SET_RELEASE_DATE',
-      description: `Staff set release date for ${request.transaction_no} to ${release_date} and notified the resident.`,
+      description: `Staff set release for ${request.transaction_no} to ${releaseText} and notified the resident.`,
       metadata: {
         resident_id: request.resident_id,
         old_status: request.status,
         new_status: 'Ready for Pickup',
         old_release_date: request.release_date,
         new_release_date: release_date,
+        release_time,
         staff_notes: staff_notes || null
       }
     });
