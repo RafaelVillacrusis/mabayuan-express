@@ -78,6 +78,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   form.querySelectorAll('input[name="purpose"]').forEach(r => r.addEventListener('change', () => { showError(''); updateSummary(); }));
   details.addEventListener('input', updateSummary);
 
+  // Live updates: the captain changed a fee, processing time or availability
+  if (window.mxLive) mxLive.on(async () => {
+    const res = await fetch('/api/public/documents');
+    if (!res.ok) return;
+    const fresh = await res.json();
+    const keep = select.value;
+    docs = fresh;
+    select.innerHTML = '<option value="">Select a document…</option>' + docs.map(d => {
+      const price = Number(d.price) > 0 ? peso(d.price) : 'Free';
+      return `<option value="${d.document_id}">${escapeHtml(d.document_name)} — ${price}</option>`;
+    }).join('');
+    if ([...select.options].some(o => o.value === keep)) select.value = keep;
+    else if (keep) showError('The document you selected is no longer available. Please choose another one.');
+    updateSummary();
+  }, { events: ['public:refresh', 'dashboard:refresh'] });
+
   // ── Validate & submit ───────────────────────────────────────────────────
   form.addEventListener('submit', async e => {
     e.preventDefault();

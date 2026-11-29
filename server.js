@@ -22,17 +22,20 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-initRealtime(io);
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.set('trust proxy', 1);
-app.use(session({
+const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET || 'change-me',
   resave: false,
   saveUninitialized: false,
   cookie: { secure: true, sameSite: 'lax' }
-}));
+});
+app.use(sessionMiddleware);
+
+// Real-time updates share the login session, so each browser only joins its own rooms
+initRealtime(io, sessionMiddleware);
 
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));

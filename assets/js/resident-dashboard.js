@@ -131,6 +131,7 @@ async function loadInboxBadge() {
 }
 
 function connectResidentSocket(residentId) {
+  return; // live updates are handled by live.js (see bottom of this file)
   if (residentSocket) return;
   residentSocket = io();
   residentSocket.emit('join:resident', residentId);
@@ -169,4 +170,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     dropdown.classList.toggle('show');
     if (dropdown.classList.contains('show')) await loadNotifications(true);
   });
+});
+
+// ── Live updates: status changes, release dates, announcements ────────────
+if (window.mxLive) mxLive.on(async () => {
+  await loadResidentStats();
+  await loadResidentRequests();
+  await loadNotifications();
+  await loadInboxBadge();
 });

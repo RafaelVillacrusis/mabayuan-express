@@ -1,4 +1,4 @@
-async function loadRequest() {
+async function loadRequest({ keepForm = false } = {}) {
   const requestId = window.location.pathname.split('/').pop();
   const res = await fetch(`/api/staff/requests/${requestId}`);
   const data = await res.json();
@@ -14,10 +14,12 @@ async function loadRequest() {
   document.getElementById('requestPurpose').textContent = req.purpose || '-';
   renderRequestValidId(req, 'staff');
   const initial = req.release_date || req.suggested_release_date;
-  setReleaseDate(initial ? new Date(initial).toISOString().slice(0, 10) : '');
-  fillTimeSlots(req.release_time || '09:00');
-  document.getElementById('staffNotesRelease').value = req.staff_notes || '';
-  document.getElementById('staffNotesClaim').value = req.staff_notes || '';
+  if (!keepForm) {
+    setReleaseDate(initial ? new Date(initial).toISOString().slice(0, 10) : '');
+    fillTimeSlots(req.release_time || '09:00');
+    document.getElementById('staffNotesRelease').value = req.staff_notes || '';
+    document.getElementById('staffNotesClaim').value = req.staff_notes || '';
+  }
   document.getElementById('printReportLink').href = `/staff/request/${requestId}/report`;
 
   renderRequestHeader(req);
@@ -243,3 +245,6 @@ function checkReleaseTime(todayIso) {
   }
   return '';
 }
+
+// Live updates: status, history and details refresh on their own
+if (window.mxLive) mxLive.on(() => loadRequest({ keepForm: true }));

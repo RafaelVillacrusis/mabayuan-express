@@ -78,7 +78,7 @@ function renderHeader(req) {
   }
 }
 
-async function loadRequest() {
+async function loadRequest({ keepForm = false } = {}) {
   const res = await fetch(`/api/captain/requests/${requestId}`);
   const data = await res.json();
   const req = data.request;
@@ -93,7 +93,7 @@ async function loadRequest() {
   document.getElementById('requestStatus').textContent = req.status;
   document.getElementById('requestPurpose').textContent = req.purpose || '-';
   renderRequestValidId(req, 'captain');
-  document.getElementById('captainNotes').value = req.captain_notes || '';
+  if (!keepForm) document.getElementById('captainNotes').value = req.captain_notes || '';
   document.getElementById('logList').innerHTML = renderHistory(data.logs || []);
   document.getElementById('decisionForm').action = `/api/captain/requests/${requestId}/decision`;
   renderHeader(req);
@@ -157,3 +157,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupDecision();
   await loadRequest();
 });
+
+// Live updates: e.g. another captain decided, or staff set the release date
+if (window.mxLive) mxLive.on(() => loadRequest({ keepForm: true }));

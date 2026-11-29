@@ -316,3 +316,6 @@ $('imgRemove').addEventListener('click', clearImage);
 $('imgChange').addEventListener('click', () => $('msgImage').click());
 ['dragenter', 'dragover'].forEach(ev => $('imgDrop').addEventListener(ev, () => $('imgDrop').classList.add('drag')));
 ['dragleave', 'drop'].forEach(ev => $('imgDrop').addEventListener(ev, () => $('imgDrop').classList.remove('drag')));
+
+// Live updates: scheduled posts going live, changes from another session
+if (window.mxLive) mxLive.on(loadMessages);

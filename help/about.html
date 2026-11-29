@@ -10,34 +10,46 @@
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
   <link rel="stylesheet" href="/assets/css/style.css" />
   <style>
-    .help-page { padding: 32px 0 48px; }
-    .help-page .panel { max-width: 880px; margin: 0 auto 20px; padding: 32px 36px; }
-    .help-page h1 { font-size: clamp(26px, 3.4vw, 34px); margin: 0 0 6px; letter-spacing: -0.025em; }
-    .help-page h2 { font-size: 18px; margin: 26px 0 8px; }
-    .help-page p, .help-page li { color: #4a4345; line-height: 1.7; font-size: 15px; }
-    .help-page ul, .help-page ol { padding-left: 20px; }
-    .help-lead { color: var(--muted, #7a7173) !important; margin: 0 0 18px; }
+    .hp { padding: 36px 0 56px; }
+    .hp-wrap { max-width: 1080px; margin: 0 auto; }
+    .hp-eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary, #9b3f4a); }
+    .hp h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.03em; margin: 10px 0 12px; }
+    .hp h2 { font-size: 20px; letter-spacing: -0.015em; margin: 0 0 16px; }
+    .hp-lead { font-size: 16.5px; color: var(--muted, #7a7173); line-height: 1.65; margin: 0; max-width: 560px; }
+    .hp-section { margin-top: 40px; }
+    .hp-card { background: #fff; border: 1px solid var(--border, #e9e5e5); border-radius: 16px; box-shadow: 0 1px 2px rgba(31,27,28,.04); }
     .top-links a[aria-current="page"] { background: rgba(255,255,255,.18); color: #fff; }
-    @media (max-width: 640px) { .help-page .panel { padding: 22px 18px; } }
-    .ab-hero { text-align: center; padding: 8px 0 6px; }
-    .ab-hero img { width: 104px; height: 104px; margin: 0 auto 14px; filter: drop-shadow(0 6px 14px rgba(94,37,45,.18)); }
-    .ab-hero p { margin: 0 auto; max-width: 560px; }
-    .ab-steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin: 26px 0 4px; padding: 0; list-style: none; }
-    .ab-steps li { border: 1px solid var(--border, #e9e5e5); border-radius: 14px; padding: 18px; background: #fff; }
-    .ab-steps strong { display: block; font-size: 15px; color: var(--text, #1f1b1c); margin: 8px 0 2px; }
-    .ab-steps span { font-size: 13.5px; color: var(--muted, #7a7173); }
-    .ab-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-tint, #f8eef0); color: var(--primary, #9b3f4a); font-weight: 700; font-size: 13px; }
-    .ab-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-    .ab-docs li { display: flex; justify-content: space-between; gap: 10px; border: 1px solid var(--border, #e9e5e5); border-radius: 12px; padding: 12px 14px; background: #fff; font-size: 14px; line-height: 1.4; }
-    .ab-docs b { color: var(--text, #1f1b1c); font-weight: 600; }
-    .ab-docs em { font-style: normal; color: var(--primary, #9b3f4a); font-weight: 700; white-space: nowrap; }
-    .ab-info { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin: 0; }
-    .ab-info div { border-radius: 14px; padding: 16px 18px; background: #fbf8f8; border: 1px solid var(--border, #e9e5e5); }
-    .ab-info dt { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #7a7173); margin-bottom: 4px; }
-    .ab-info dd { margin: 0; font-size: 14.5px; color: var(--text, #1f1b1c); font-weight: 600; line-height: 1.5; }
+    .ab-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 32px; align-items: center; padding: 36px 40px; }
+    .ab-seal { display: grid; place-items: center; padding: 18px; }
+    .ab-seal img { width: min(230px, 100%); height: auto; filter: drop-shadow(0 10px 22px rgba(94,37,45,.2)); }
+    .ab-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .ab-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; counter-reset: s; }
+    .ab-steps li { position: relative; padding: 20px; }
+    .ab-steps li::before { counter-increment: s; content: counter(s); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--primary, #9b3f4a); color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 14px; }
+    .ab-steps strong { display: block; font-size: 15.5px; margin-bottom: 4px; color: var(--text, #1f1b1c); }
+    .ab-steps span { font-size: 13.5px; color: var(--muted, #7a7173); line-height: 1.55; }
+    .ab-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .ab-doc { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .ab-doc b { font-size: 15px; color: var(--text, #1f1b1c); }
+    .ab-doc-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted, #7a7173); }
+    .ab-doc-meta em { font-style: normal; font-weight: 700; color: var(--primary, #9b3f4a); font-size: 15px; }
+    .ab-doc-empty { padding: 18px 20px; color: var(--muted, #7a7173); }
+    .ab-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ab-info > div { padding: 22px 24px; }
+    .ab-info > div + div { border-left: 1px solid var(--border, #e9e5e5); }
+    .ab-info dt { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted, #7a7173); margin-bottom: 6px; }
+    .ab-info dd { margin: 0; font-size: 15px; font-weight: 600; color: var(--text, #1f1b1c); line-height: 1.55; }
     .ab-info a { color: var(--primary, #9b3f4a); }
-    .ab-cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
-    @media (max-width: 720px) { .ab-steps, .ab-info { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .ab-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) {
+      .ab-hero { grid-template-columns: 1fr; padding: 26px 22px; text-align: center; }
+      .ab-hero .hp-lead { margin: 0 auto; }
+      .ab-cta { justify-content: center; }
+      .ab-seal { order: -1; padding: 0; } .ab-seal img { width: 140px; }
+      .ab-info { grid-template-columns: 1fr; }
+      .ab-info > div + div { border-left: 0; border-top: 1px solid var(--border, #e9e5e5); }
+    }
+    @media (max-width: 520px) { .ab-steps { grid-template-columns: 1fr; } }
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
 </head>
@@ -48,7 +60,7 @@
         <div class="brand-mark"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="40" height="40"></div>
         <div class="brand-copy"><div>Mabayuan Express</div><small>Barangay Mabayuan</small></div>
       </a>
-      <button class="nav-toggle" id="navToggle" aria-label="Open menu" onclick="document.getElementById('topNav').classList.toggle('open')">☰</button>
+      <button class="nav-toggle" aria-label="Open menu" onclick="document.getElementById('topNav').classList.toggle('open')">☰</button>
       <nav class="top-links" id="topNav">
         <button class="nav-close" onclick="document.getElementById('topNav').classList.remove('open')" aria-label="Close menu">✕</button>
         <a href="/">Home</a>
@@ -56,49 +68,67 @@
         <a href="/login" class="btn btn-small btn-ghost">Log in</a>
       </nav>
     </header>
-    <main class="container help-page">
-      <section class="panel">
-        <div class="ab-hero">
-          <img src="/assets/img/logo.png" alt="Barangay Mabayuan seal" width="104" height="104">
-          <h1>About Mabayuan Express</h1>
-          <p class="help-lead">The online document request system of Barangay Mabayuan, Olongapo City.</p>
-        </div>
-        <ol class="ab-steps" aria-label="How it works">
-          <li><span class="ab-num">1</span><strong>Request online</strong><span>Choose a document and its purpose.</span></li>
-          <li><span class="ab-num">2</span><strong>Track progress</strong><span>Get email updates at every step.</span></li>
-          <li><span class="ab-num">3</span><strong>Pick up</strong><span>Claim it at the Barangay Hall.</span></li>
-        </ol>
+    <main class="container hp">
+      <div class="hp-wrap">
+        <section class="hp-card ab-hero">
+          <div>
+            <span class="hp-eyebrow">About Mabayuan Express</span>
+            <h1>Barangay documents, online.</h1>
+            <p class="hp-lead">The official document request system of Barangay Mabayuan, Olongapo City. Request clearances and certificates from home, follow every step, and pick them up when they're ready.</p>
+            <div class="ab-cta">
+              <a class="btn" href="/resident/register">Create an account</a>
+              <a class="btn btn-ghost" href="/help/faq">Read the FAQ</a>
+            </div>
+          </div>
+          <div class="ab-seal"><img src="/assets/img/logo-512.png" alt="Barangay Mabayuan seal" width="230" height="230"></div>
+        </section>
 
-        <h2>Available documents</h2>
-        <ul class="ab-docs" id="abDocs"><li><b>Loading…</b></li></ul>
+        <section class="hp-section" aria-labelledby="abHow">
+          <h2 id="abHow">How it works</h2>
+          <ol class="ab-steps">
+            <li class="hp-card"><strong>Register</strong><span>Sign up with a valid ID and your Certificate of Residency. Staff verify your account.</span></li>
+            <li class="hp-card"><strong>Request</strong><span>Choose a document and its purpose. You get a transaction number.</span></li>
+            <li class="hp-card"><strong>Approval</strong><span>The request is reviewed and a pick-up date and time is set.</span></li>
+            <li class="hp-card"><strong>Pick up</strong><span>Claim it at the Barangay Hall with your transaction number and ID.</span></li>
+          </ol>
+        </section>
 
-        <h2>Visit us</h2>
-        <dl class="ab-info">
-          <div><dt>Office hours</dt><dd>Mon–Fri<br>8:00 AM – 4:30 PM</dd></div>
-          <div><dt>Location</dt><dd>Barangay Hall, Mabayuan<br>Olongapo City</dd></div>
-          <div><dt>Contact</dt><dd><a href="mailto:mabayuan.express@gmail.com">mabayuan.express@gmail.com</a><br>0992-713-0687</dd></div>
-        </dl>
+        <section class="hp-section" aria-labelledby="abDocsTitle">
+          <h2 id="abDocsTitle">Documents you can request</h2>
+          <div class="ab-docs" id="abDocs"><div class="hp-card ab-doc-empty">Loading…</div></div>
+        </section>
 
-        <div class="ab-cta">
-          <a class="btn" href="/resident/register">Create an account</a>
-          <a class="btn btn-ghost" href="/help/faq">Read the FAQ</a>
-        </div>
-      </section>
-      <script>
-        fetch('/api/public/documents').then(r => r.ok ? r.json() : []).then(docs => {
-          const el = document.getElementById('abDocs');
-          if (!docs.length) { el.innerHTML = '<li><b>Visit the Barangay Hall for the list of documents.</b></li>'; return; }
-          const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-          el.innerHTML = docs.map(d => `<li><b>${esc(d.document_name)}</b><em>${Number(d.price) > 0 ? '₱' + Number(d.price).toFixed(2) : 'Free'}</em></li>`).join('');
-        }).catch(() => { document.getElementById('abDocs').innerHTML = '<li><b>Visit the Barangay Hall for the list of documents.</b></li>'; });
-      </script>
+        <section class="hp-section" aria-labelledby="abVisit">
+          <h2 id="abVisit">Visit the Barangay Hall</h2>
+          <dl class="hp-card ab-info">
+            <div><dt>Office hours</dt><dd>Monday to Friday<br>8:00 AM – 4:30 PM</dd></div>
+            <div><dt>Location</dt><dd>Barangay Hall, Mabayuan<br>Olongapo City, Zambales</dd></div>
+            <div><dt>Contact</dt><dd><a href="mailto:mabayuan.express@gmail.com">mabayuan.express@gmail.com</a><br>0992-713-0687</dd></div>
+          </dl>
+        </section>
+      </div>
     </main>
   </div>
   <script src="/assets/js/common.js?v=9"></script>
+  <script src="/assets/js/live.js?v=1"></script>
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('/assets/sw.js').catch(() => {}));
-    }
+    (function () {
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const days = n => Number(n) > 0 ? `${n} working day${Number(n) === 1 ? '' : 's'}` : 'Same day';
+      function loadDocs() {
+        return fetch('/api/public/documents').then(r => r.ok ? r.json() : []).then(docs => {
+          const el = document.getElementById('abDocs');
+          el.innerHTML = docs.length
+            ? docs.map(d => `<div class="hp-card ab-doc"><b>${esc(d.document_name)}</b><div class="ab-doc-meta"><span>${days(d.processing_days)}</span><em>${Number(d.price) > 0 ? '₱' + Number(d.price).toFixed(2) : 'Free'}</em></div></div>`).join('')
+            : '<div class="hp-card ab-doc-empty">Please visit the Barangay Hall for the list of documents.</div>';
+        }).catch(() => {});
+      }
+      loadDocs();
+      if (window.mxLive) mxLive.on(loadDocs, { events: ['public:refresh'] });   // fees and documents stay current
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/assets/sw.js').catch(() => {}));
   </script>
 </body>
 </html>

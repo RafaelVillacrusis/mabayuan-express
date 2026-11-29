@@ -67,3 +67,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('anSearch').addEventListener('input', renderAnnouncements);
   loadInbox();
 });
+
+// Live updates: new announcements appear without refreshing
+if (window.mxLive) mxLive.on(loadInbox);

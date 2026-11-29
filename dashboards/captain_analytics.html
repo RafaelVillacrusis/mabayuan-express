@@ -339,6 +339,7 @@
     <a href="/captain/ai-assistant" data-nav="ai"><span class="rs-ico" aria-hidden="true">🤖</span>AI</a>
   </nav>
   <script src="/assets/js/common.js?v=9"></script>
+  <script src="/assets/js/live.js?v=1"></script>
 <script src="/assets/js/captain-shell.js"></script>
 <script>
 /* ── palette matching brand --primary: #a64d57 ── */
@@ -605,6 +606,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setDefaultDates();
   updatePrintMeta();
   loadAll();
+  if (window.mxLive) mxLive.on(loadAll);
   qs('applyFilter').addEventListener('click', () => {
     updatePrintMeta();
     loadDocChart(); loadTrendChart(); loadTableData();

@@ -628,8 +628,14 @@
             }, true);
           }
 
+          function refreshAnnouncements() {
+            return fetch('/api/public/announcements')
+              .then(function (r) { if (!r.ok) throw new Error('bad status'); return r.json(); })
+              .then(render);
+          }
           function load() {
             setupCarousel();
+            if (window.mxLive) mxLive.on(refreshAnnouncements, { events: ['public:refresh'] });
             fetch('/api/public/announcements')
               .then(function (r) { if (!r.ok) throw new Error('bad status'); return r.json(); })
               .then(render)
@@ -878,6 +884,7 @@
 
   </div>
   <script src="/assets/js/common.js?v=9"></script>
+  <script src="/assets/js/live.js?v=1"></script>
   <script src="/assets/js/ai-chat.js" defer></script>
   <script src="/assets/js/landing.js"></script>
 
