@@ -47,7 +47,7 @@
     .fq-contact span { color: var(--muted, #7a7173); font-size: 14px; }
     @media (max-width: 820px) { .fq-layout { grid-template-columns: 1fr; } .fq-cats { position: static; flex-direction: row; flex-wrap: wrap; } }
     /* Fill the screen: wider content, footer pinned to the bottom */
-    main.container.hp { width: min(1320px, calc(100% - 48px)); flex: 1 0 auto; }
+    main.container.hp { width: calc(100% - 64px); max-width: none; flex: 1 0 auto; }
     .hp-wrap { max-width: none; }
     @media (max-width: 640px) { main.container.hp { width: calc(100% - 32px); } }
   </style>

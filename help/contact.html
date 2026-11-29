@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/assets/css/style.css" />
   <style>
     .hp { padding: 36px 0 56px; }
-    main.container.hp { width: min(1320px, calc(100% - 48px)); flex: 1 0 auto; }
+    main.container.hp { width: calc(100% - 64px); max-width: none; flex: 1 0 auto; }
     .hp-eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary, #9b3f4a); }
     .hp h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.03em; margin: 10px 0 12px; }
     .hp-lead { font-size: 16.5px; color: var(--muted, #7a7173); line-height: 1.65; margin: 0; max-width: 640px; }
@@ -19,40 +19,35 @@
     .hp-head { margin-bottom: 28px; }
     .top-links a[aria-current="page"] { background: rgba(255,255,255,.18); color: #fff; }
     @media (max-width: 640px) { main.container.hp { width: calc(100% - 32px); } }
-    .ct-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .ct-card { padding: 24px; display: flex; flex-direction: column; gap: 6px; }
+    .ct-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; }
+    .ct-card { padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .ct-card dt { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #7a7173); }
-    .ct-card dd { margin: 0; font-size: 17px; font-weight: 700; color: var(--text, #1f1b1c); line-height: 1.45; word-break: break-word; }
+    .ct-card dd { margin: 0; font-size: 17px; font-weight: 700; color: var(--text, #1f1b1c); line-height: 1.45; overflow-wrap: anywhere; }
     .ct-card dd a { color: var(--primary, #9b3f4a); text-decoration: none; }
     .ct-card dd a:hover { text-decoration: underline; }
-    .ct-card small { color: var(--muted, #7a7173); font-size: 13.5px; line-height: 1.5; }
-    .ct-section { margin-top: 36px; }
+    .ct-card small { color: var(--muted, #7a7173); font-size: 13.5px; line-height: 1.5; margin-top: auto; }
+    .ct-section { margin-top: 34px; }
     .ct-section h2 { font-size: 20px; letter-spacing: -0.015em; margin: 0 0 14px; }
-    .ct-two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 16px; align-items: start; }
-    .ct-table { width: 100%; border-collapse: collapse; }
-    .ct-table th, .ct-table td { text-align: left; padding: 14px 20px; font-size: 14.5px; border-bottom: 1px solid var(--border, #e9e5e5); }
+    .ct-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+    .ct-two > * { min-width: 0; }
+    .ct-table { width: 100%; height: 100%; border-collapse: collapse; }
+    .ct-table th, .ct-table td { text-align: left; padding: 16px 22px; font-size: 14.5px; border-bottom: 1px solid var(--border, #e9e5e5); }
     .ct-table th { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted, #7a7173); background: #fbf8f8; }
     .ct-table tr:last-child td { border-bottom: 0; }
     .ct-table td:first-child { font-weight: 600; color: var(--text, #1f1b1c); }
-    .ct-steps { padding: 22px 24px; }
-    .ct-steps ol { margin: 0; padding-left: 20px; }
-    .ct-steps li { color: #4a4345; line-height: 1.7; font-size: 14.5px; margin-bottom: 8px; }
-    .ct-steps p { margin: 14px 0 0; font-size: 13.5px; color: var(--muted, #7a7173); line-height: 1.6; }
-    .ct-hotlines { padding: 20px 22px 8px; min-width: 0; }
-    .ct-hotlines h3 { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #7a7173); }
-    .ct-agency { margin: 0; }
-    .ct-agency > div { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 13px 0; }
-    .ct-agency > div + div { border-top: 1px solid var(--border, #e9e5e5); }
-    .ct-agency dt { font-weight: 700; color: var(--text, #1f1b1c); min-width: 0; }
-    .ct-agency dt small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted, #7a7173); }
-    .ct-agency dd { margin: 0; font-weight: 700; color: var(--text, #1f1b1c); min-width: 0; overflow-wrap: anywhere; text-align: right; }
-    .ct-agency dd small { font-weight: 500; font-size: 12px; color: var(--muted, #7a7173); margin-left: 4px; }
-    .ct-agency a { color: var(--primary, #9b3f4a); text-decoration: none; }
-    .ct-agency a:hover { text-decoration: underline; }
-    .ct-two > * { min-width: 0; }
+    .ct-map { display: flex; flex-direction: column; overflow: hidden; }
+    .ct-map iframe { display: block; width: 100%; flex: 1; min-height: 300px; border: 0; }
+    .ct-map-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-top: 1px solid var(--border, #e9e5e5); }
+    .ct-map-foot strong { font-size: 14.5px; }
+    .ct-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); counter-reset: st; }
+    .ct-steps li { padding: 22px 24px; display: flex; gap: 14px; align-items: flex-start; color: #4a4345; line-height: 1.6; font-size: 14.5px; }
+    .ct-steps li + li { border-left: 1px solid var(--border, #e9e5e5); }
+    .ct-steps li::before { counter-increment: st; content: counter(st); flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--primary, #9b3f4a); color: #fff; font-weight: 700; font-size: 13.5px; }
+    .ct-tip { margin: 0; padding: 14px 24px; border-top: 1px solid var(--border, #e9e5e5); background: #fbf8f8; font-size: 13.5px; color: var(--muted, #7a7173); border-radius: 0 0 16px 16px; }
     .ct-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-    @media (max-width: 900px) { .ct-grid, .ct-two { grid-template-columns: 1fr; } }
-    @media (max-width: 640px) { .ct-table th, .ct-table td { padding: 12px 14px; } }
+    @media (max-width: 1100px) { .ct-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .ct-two { grid-template-columns: 1fr; } .ct-steps { grid-template-columns: 1fr; } .ct-steps li + li { border-left: 0; border-top: 1px solid var(--border, #e9e5e5); } }
+    @media (max-width: 560px) { .ct-grid { grid-template-columns: 1fr; } .ct-table th, .ct-table td { padding: 12px 14px; } }
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=7" />
 </head>
@@ -75,7 +70,6 @@
       <div class="hp-head">
         <span class="hp-eyebrow">Contact us</span>
         <h1>Get in touch</h1>
-        <p class="hp-lead">Questions about your account or a document request? Call, email or visit the Barangay Hall.</p>
         <div class="ct-actions">
           <a class="btn" href="tel:+63476023900">Call (047) 602-3900</a>
           <a class="btn btn-ghost" href="mailto:BarangayMabayuan2018@gmail.com">Email the Barangay</a>
@@ -84,8 +78,9 @@
 
       <dl class="ct-grid">
         <div class="hp-card ct-card"><dt>Telephone</dt><dd><a href="tel:+63476023900">(047) 602-3900</a></dd><small>Barangay Hall hotline</small></div>
-        <div class="hp-card ct-card"><dt>Email</dt><dd><a href="mailto:BarangayMabayuan2018@gmail.com">BarangayMabayuan2018@gmail.com</a></dd><small>We reply within 3 working days</small></div>
-        <div class="hp-card ct-card"><dt>Office hours</dt><dd>Monday to Friday<br>8:00 AM – 4:30 PM</dd><small>Closed on weekends and holidays</small></div>
+        <div class="hp-card ct-card"><dt>Email</dt><dd><a href="mailto:BarangayMabayuan2018@gmail.com">BarangayMabayuan2018@gmail.com</a></dd><small>Replies within 3 working days</small></div>
+        <div class="hp-card ct-card"><dt>Office hours</dt><dd>Mon – Fri<br>8:00 AM – 4:30 PM</dd><small>Closed on weekends and holidays</small></div>
+        <div class="hp-card ct-card"><dt>Address</dt><dd>Barangay Hall, Otero Ave.<br>Mabayuan, Olongapo City</dd><small>All offices are in the Barangay Hall</small></div>
       </dl>
 
       <section class="ct-section" aria-labelledby="ctVisit">
@@ -102,34 +97,26 @@
               </tbody>
             </table>
           </div>
-          <dl class="hp-card ct-card">
-            <dt>Address</dt>
-            <dd>Barangay Hall, Otero Ave.<br>Mabayuan, Olongapo City</dd>
-            <small>All offices are at the Barangay Hall and share the hotline (047) 602-3900.</small>
-            <div class="ct-actions"><a class="btn btn-small btn-ghost" href="https://www.google.com/maps/search/?api=1&query=Barangay+Hall+Otero+Ave+Mabayuan+Olongapo+City" target="_blank" rel="noopener">Open in Google Maps</a></div>
-          </dl>
+          <div class="hp-card ct-map">
+            <iframe title="Map of Barangay Mabayuan, Olongapo City" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps?q=Barangay+Hall,+Otero+Ave,+Mabayuan,+Olongapo+City&output=embed"></iframe>
+            <div class="ct-map-foot">
+              <strong>Barangay Hall, Otero Ave., Mabayuan</strong>
+              <a class="btn btn-small btn-ghost" href="https://www.google.com/maps/search/?api=1&query=Barangay+Hall+Otero+Ave+Mabayuan+Olongapo+City" target="_blank" rel="noopener">Open in Google Maps</a>
+            </div>
+          </div>
         </div>
       </section>
 
       <section class="ct-section" aria-labelledby="ctFeedback">
         <h2 id="ctFeedback">Feedback and complaints</h2>
-        <div class="ct-two">
-          <div class="hp-card ct-steps">
-            <ol>
-              <li>Get a feedback or complaint form at the Barangay Hall, or call or email the Barangay.</li>
-              <li>The Punong Barangay reviews it.</li>
-              <li>It is acted on within <strong>3 working days</strong>.</li>
-            </ol>
-            <p>For problems with the online system (logging in, requests or emails), include your name, email and transaction number so we can find your record quickly.</p>
-          </div>
-          <div class="hp-card ct-hotlines">
-            <h3>Government hotlines</h3>
-            <dl class="ct-agency">
-              <div><dt>CCB <small>Contact Center ng Bayan</small></dt><dd>0908-881-6565 <small>SMS</small></dd></div>
-              <div><dt>PCC <small>Presidential Complaint Center</small></dt><dd><a href="tel:8888">8888</a></dd></div>
-              <div><dt>ARTA <small>Anti-Red Tape Authority</small></dt><dd><a href="mailto:complaints@arta.gov.ph">complaints@arta.gov.ph</a></dd></div>
-            </dl>
-          </div>
+        <div class="hp-card">
+          <ol class="ct-steps">
+            <li>Get a feedback or complaint form at the Barangay Hall, or call or email the Barangay.</li>
+            <li>The Punong Barangay reviews it.</li>
+            <li>It is acted on within <strong>3 working days</strong>.</li>
+          </ol>
+          <p class="ct-tip">For problems with the online system (logging in, requests or emails), include your name, email and transaction number so we can find your record quickly.</p>
         </div>
       </section>
     </main>
