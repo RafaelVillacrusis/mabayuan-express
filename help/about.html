@@ -50,6 +50,10 @@
       .ab-info > div + div { border-left: 0; border-top: 1px solid var(--border, #e9e5e5); }
     }
     @media (max-width: 520px) { .ab-steps { grid-template-columns: 1fr; } }
+    /* Fill the screen: wider content, footer pinned to the bottom */
+    main.container.hp { width: min(1320px, calc(100% - 48px)); flex: 1 0 auto; }
+    .hp-wrap { max-width: none; }
+    @media (max-width: 640px) { main.container.hp { width: calc(100% - 32px); } }
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
 </head>
@@ -64,7 +68,7 @@
       <nav class="top-links" id="topNav">
         <button class="nav-close" onclick="document.getElementById('topNav').classList.remove('open')" aria-label="Close menu">✕</button>
         <a href="/">Home</a>
-        <a href="/help/about" aria-current="page">About</a><a href="/help/faq">FAQ</a>
+        <a href="/help/about" aria-current="page">About</a><a href="/help/faq">FAQ</a><a href="/help/contact">Contact</a>
         <a href="/login" class="btn btn-small btn-ghost">Log in</a>
       </nav>
     </header>
@@ -102,14 +106,14 @@
           <h2 id="abVisit">Visit the Barangay Hall</h2>
           <dl class="hp-card ab-info">
             <div><dt>Office hours</dt><dd>Monday to Friday<br>8:00 AM – 4:30 PM</dd></div>
-            <div><dt>Location</dt><dd>Barangay Hall, Mabayuan<br>Olongapo City, Zambales</dd></div>
-            <div><dt>Contact</dt><dd><a href="mailto:mabayuan.express@gmail.com">mabayuan.express@gmail.com</a><br>0992-713-0687</dd></div>
+            <div><dt>Location</dt><dd>Barangay Hall, Otero Ave.<br>Mabayuan, Olongapo City</dd></div>
+            <div><dt>Contact</dt><dd><a href="tel:+63476023900">(047) 602-3900</a><br><a href="/help/contact">All contact details</a></dd></div>
           </dl>
         </section>
       </div>
     </main>
   </div>
-  <script src="/assets/js/common.js?v=9"></script>
+  <script src="/assets/js/common.js?v=10"></script>
   <script src="/assets/js/live.js?v=1"></script>
   <script>
     (function () {

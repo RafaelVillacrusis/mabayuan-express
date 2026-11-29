@@ -68,9 +68,6 @@
         </div>
         <script>
           (function () {
-            var ICONS = [['clearance','📄'],['residency','🏠'],['living together','💞'],['guardianship','👨‍👧'],['vehicle','🚗'],['closure','🏪'],
-                         ['indigency','🤝'],['low-income','💰'],['jobseeker','💼'],['endorsement','📝'],['lot','🗺️']];
-            function icon(name) { var n = name.toLowerCase(); for (var i = 0; i < ICONS.length; i++) if (n.indexOf(ICONS[i][0]) > -1) return ICONS[i][1]; return '📄'; }
             function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
             function render(docs) {
               var grid = document.getElementById('servicesGrid');
@@ -79,7 +76,7 @@
                 var fee = Number(d.price) > 0 ? '₱' + Number(d.price).toFixed(2) : 'Free';
                 var days = Number(d.processing_days) > 0 ? d.processing_days + ' working day' + (Number(d.processing_days) === 1 ? '' : 's') : 'Same day';
                 return '<div class="scw" onclick="toggleDoc(this)">' +
-                  '<div class="service-chip"><span class="chip-icon">' + icon(d.document_name) + '</span><span class="chip-label">' + esc(d.document_name) + '</span><span class="chip-arrow">›</span></div>' +
+                  '<div class="service-chip"><span class="chip-label">' + esc(d.document_name) + '</span><span class="chip-arrow">›</span></div>' +
                   '<div class="doc-preview"><div class="doc-preview-inner">' +
                     '<div class="doc-header"><div class="doc-seal"><img src="/assets/img/logo-96.png" alt="" width="34" height="34"></div><div>' +
                       '<div class="doc-office">Republic of the Philippines</div><div class="doc-office">Barangay Mabayuan · Olongapo City</div>' +
@@ -795,7 +792,7 @@
 
 
   </div>
-  <script src="/assets/js/common.js?v=9"></script>
+  <script src="/assets/js/common.js?v=10"></script>
   <script src="/assets/js/live.js?v=1"></script>
   <script src="/assets/js/ai-chat.js" defer></script>
   <script src="/assets/js/landing.js"></script>

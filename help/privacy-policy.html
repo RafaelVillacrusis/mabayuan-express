@@ -10,15 +10,36 @@
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
   <link rel="stylesheet" href="/assets/css/style.css" />
   <style>
-    .help-page { padding: 32px 0 48px; }
-    .help-page .panel { max-width: 880px; margin: 0 auto 20px; padding: 32px 36px; }
-    .help-page h1 { font-size: clamp(26px, 3.4vw, 34px); margin: 0 0 6px; letter-spacing: -0.025em; }
-    .help-page h2 { font-size: 18px; margin: 26px 0 8px; }
-    .help-page p, .help-page li { color: #4a4345; line-height: 1.7; font-size: 15px; }
-    .help-page ul, .help-page ol { padding-left: 20px; }
-    .help-lead { color: var(--muted, #7a7173) !important; margin: 0 0 18px; }
+    .hp { padding: 36px 0 56px; }
+    main.container.hp { width: min(1320px, calc(100% - 48px)); flex: 1 0 auto; }
+    .hp-eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary, #9b3f4a); }
+    .hp h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.03em; margin: 10px 0 12px; }
+    .hp-lead { font-size: 16.5px; color: var(--muted, #7a7173); line-height: 1.65; margin: 0; max-width: 640px; }
+    .hp-card { background: #fff; border: 1px solid var(--border, #e9e5e5); border-radius: 16px; box-shadow: 0 1px 2px rgba(31,27,28,.04); }
+    .hp-head { margin-bottom: 28px; }
     .top-links a[aria-current="page"] { background: rgba(255,255,255,.18); color: #fff; }
-    @media (max-width: 640px) { .help-page .panel { padding: 22px 18px; } }
+    @media (max-width: 640px) { main.container.hp { width: calc(100% - 32px); } }
+    .lg-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: start; }
+    .lg-toc { position: sticky; top: 84px; padding: 18px; }
+    .lg-toc strong { display: block; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #7a7173); margin-bottom: 10px; }
+    .lg-toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; counter-reset: t; }
+    .lg-toc a { display: flex; gap: 8px; padding: 7px 10px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--text-2, #4a4345); text-decoration: none; line-height: 1.35; }
+    .lg-toc a::before { counter-increment: t; content: counter(t) "."; color: var(--primary, #9b3f4a); min-width: 18px; }
+    .lg-toc a:hover { background: #f8f1f2; color: var(--primary, #9b3f4a); }
+    .lg-body { padding: 34px 40px; counter-reset: sec; }
+    .lg-body section { scroll-margin-top: 90px; }
+    .lg-body section + section { border-top: 1px solid var(--border, #e9e5e5); margin-top: 26px; padding-top: 26px; }
+    .lg-body h2 { font-size: 19px; letter-spacing: -0.01em; margin: 0 0 10px; display: flex; gap: 10px; }
+    .lg-body h2::before { counter-increment: sec; content: counter(sec) "."; color: var(--primary, #9b3f4a); }
+    .lg-body p, .lg-body li { color: #4a4345; line-height: 1.75; font-size: 15px; }
+    .lg-body p { margin: 0 0 10px; }
+    .lg-body ul { margin: 0 0 10px; padding-left: 20px; }
+    .lg-body li { margin-bottom: 4px; }
+    .lg-body a { color: var(--primary, #9b3f4a); font-weight: 600; }
+    .lg-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .lg-meta span { font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--border, #e9e5e5); color: var(--text-2, #4a4345); }
+    .lg-note { margin-top: 26px; padding: 16px 18px; border-radius: 12px; background: #fbf6f7; border: 1px solid #f0e0e2; font-size: 14px; color: #4a4345; }
+    @media (max-width: 900px) { .lg-layout { grid-template-columns: 1fr; } .lg-toc { position: static; } .lg-body { padding: 24px 20px; } }
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
 </head>
@@ -29,28 +50,56 @@
         <div class="brand-mark"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="40" height="40"></div>
         <div class="brand-copy"><div>Mabayuan Express</div><small>Barangay Mabayuan</small></div>
       </a>
-      <button class="nav-toggle" id="navToggle" aria-label="Open menu" onclick="document.getElementById('topNav').classList.toggle('open')">☰</button>
+      <button class="nav-toggle" aria-label="Open menu" onclick="document.getElementById('topNav').classList.toggle('open')">☰</button>
       <nav class="top-links" id="topNav">
         <button class="nav-close" onclick="document.getElementById('topNav').classList.remove('open')" aria-label="Close menu">✕</button>
         <a href="/">Home</a>
-        <a href="/help/about">About</a><a href="/help/faq">FAQ</a>
+        <a href="/help/about">About</a><a href="/help/faq">FAQ</a><a href="/help/contact">Contact</a>
         <a href="/login" class="btn btn-small btn-ghost">Log in</a>
       </nav>
     </header>
-    <main class="container help-page">
-
-      <section class="panel">
+    <main class="container hp">
+      <div class="hp-head">
+        <span class="hp-eyebrow">Legal</span>
         <h1>Privacy Policy</h1>
-        <p>This system stores resident registration details, request records, and notification history for administrative processing. Uploaded valid IDs are used only for verification and request processing.</p>
-        <p>Access to request management is restricted to authorized admins only. Residents are responsible for keeping their login credentials secure.</p>
-      </section>
+        <p class="hp-lead">How Barangay Mabayuan collects, uses and protects your personal information in Mabayuan Express, in line with the Data Privacy Act of 2012 (RA 10173).</p>
+        <div class="lg-meta"><span>Effective: 2026</span><span>Barangay Mabayuan, Olongapo City</span></div>
+      </div>
+      <div class="lg-layout">
+        <nav class="hp-card lg-toc" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#collect">Information we collect</a></li><li><a href="#use">How we use it</a></li><li><a href="#share">Who can see it</a></li><li><a href="#protect">How we protect it</a></li><li><a href="#keep">How long we keep it</a></li><li><a href="#rights">Your rights</a></li><li><a href="#contact">Questions or requests</a></li></ol></nav>
+        <article class="hp-card lg-body">
+          <section id="collect"><h2>Information we collect</h2>
+            <p>When you register and use Mabayuan Express, we collect:</p>
+            <ul><li><strong>Identity details</strong> — full name, birth date, gender and address.</li><li><strong>Contact details</strong> — email address and mobile number.</li><li><strong>Verification files</strong> — your valid ID and Certificate of Residency.</li><li><strong>Request details</strong> — the document you request, its purpose and the information printed on it (for example, business or vehicle details).</li><li><strong>Activity records</strong> — request history, notifications and actions taken on your account.</li></ul>
+          </section>
+          <section id="use"><h2>How we use it</h2>
+            <ul><li>To verify that you are a resident of Barangay Mabayuan.</li><li>To process, prepare and release the documents you request.</li><li>To send updates about your account and requests by email and in the system.</li><li>To keep official records and audit trails required of the barangay.</li><li>To produce anonymous statistics that help improve barangay services.</li></ul>
+          </section>
+          <section id="share"><h2>Who can see it</h2>
+            <p>Only authorized barangay personnel — staff, the Barangay Captain and the system administrator — can see your information, and only what they need for their role.</p>
+            <p>We do not sell or rent your information. We share it with other government offices only when the law requires it.</p>
+          </section>
+          <section id="protect"><h2>How we protect it</h2>
+            <ul><li>Passwords are stored encrypted and are never visible to anyone, including staff.</li><li>ID files are kept in private storage and can only be opened by authorized personnel.</li><li>Email and password changes require a verification code sent to your email.</li><li>Every action on requests and accounts is recorded in an audit trail.</li></ul>
+          </section>
+          <section id="keep"><h2>How long we keep it</h2>
+            <p>We keep your information while your account is active and for as long as barangay record-keeping rules require. Records of issued documents are kept as part of the barangay’s official records.</p>
+          </section>
+          <section id="rights"><h2>Your rights</h2>
+            <p>Under the Data Privacy Act, you have the right to:</p>
+            <ul><li>Be informed about how your information is used.</li><li>Access and get a copy of your personal information.</li><li>Correct information that is wrong or out of date — you can update your contact details in <strong>My profile</strong>.</li><li>Object to processing, or ask for your information to be removed when it is no longer needed.</li><li>File a complaint with the National Privacy Commission.</li></ul>
+          </section>
+          <section id="contact"><h2>Questions or requests</h2>
+            <p>For privacy questions or to exercise your rights, contact the Office of the Barangay Secretary at the Barangay Hall, Otero Ave., Mabayuan, Olongapo City, call <a href="tel:+63476023900">(047) 602-3900</a>, or see the <a href="/help/contact">Contact page</a>.</p>
+          </section>
+          <div class="lg-note">By creating an account, you agree to this Privacy Policy. We may update it when our services change; the latest version is always on this page.</div>
+        </article>
+      </div>
     </main>
   </div>
-  <script src="/assets/js/common.js?v=9"></script>
+  <script src="/assets/js/common.js?v=10"></script>
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('/assets/sw.js').catch(() => {}));
-    }
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/assets/sw.js').catch(() => {}));
   </script>
 </body>
 </html>

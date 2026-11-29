@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Mabayuan Express</title>
+  <meta name="theme-color" content="#7f323c">
+  <link rel="manifest" href="/assets/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <style>
+    .hp { padding: 36px 0 56px; }
+    main.container.hp { width: min(1320px, calc(100% - 48px)); flex: 1 0 auto; }
+    .hp-eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary, #9b3f4a); }
+    .hp h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.03em; margin: 10px 0 12px; }
+    .hp-lead { font-size: 16.5px; color: var(--muted, #7a7173); line-height: 1.65; margin: 0; max-width: 640px; }
+    .hp-card { background: #fff; border: 1px solid var(--border, #e9e5e5); border-radius: 16px; box-shadow: 0 1px 2px rgba(31,27,28,.04); }
+    .hp-head { margin-bottom: 28px; }
+    .top-links a[aria-current="page"] { background: rgba(255,255,255,.18); color: #fff; }
+    @media (max-width: 640px) { main.container.hp { width: calc(100% - 32px); } }
+    .ct-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .ct-card { padding: 24px; display: flex; flex-direction: column; gap: 6px; }
+    .ct-card dt { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #7a7173); }
+    .ct-card dd { margin: 0; font-size: 17px; font-weight: 700; color: var(--text, #1f1b1c); line-height: 1.45; word-break: break-word; }
+    .ct-card dd a { color: var(--primary, #9b3f4a); text-decoration: none; }
+    .ct-card dd a:hover { text-decoration: underline; }
+    .ct-card small { color: var(--muted, #7a7173); font-size: 13.5px; line-height: 1.5; }
+    .ct-section { margin-top: 36px; }
+    .ct-section h2 { font-size: 20px; letter-spacing: -0.015em; margin: 0 0 14px; }
+    .ct-two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 16px; align-items: start; }
+    .ct-table { width: 100%; border-collapse: collapse; }
+    .ct-table th, .ct-table td { text-align: left; padding: 14px 20px; font-size: 14.5px; border-bottom: 1px solid var(--border, #e9e5e5); }
+    .ct-table th { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted, #7a7173); background: #fbf8f8; }
+    .ct-table tr:last-child td { border-bottom: 0; }
+    .ct-table td:first-child { font-weight: 600; color: var(--text, #1f1b1c); }
+    .ct-steps { padding: 22px 24px; }
+    .ct-steps ol { margin: 0; padding-left: 20px; }
+    .ct-steps li { color: #4a4345; line-height: 1.7; font-size: 14.5px; margin-bottom: 8px; }
+    .ct-steps p { margin: 14px 0 0; font-size: 13.5px; color: var(--muted, #7a7173); line-height: 1.6; }
+    .ct-agency { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ct-agency > div { padding: 18px 20px; }
+    .ct-agency > div + div { border-left: 1px solid var(--border, #e9e5e5); }
+    .ct-agency b { display: block; font-size: 13px; color: var(--muted, #7a7173); font-weight: 700; letter-spacing: .05em; }
+    .ct-agency span { font-weight: 700; color: var(--text, #1f1b1c); }
+    .ct-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    @media (max-width: 900px) { .ct-grid, .ct-two { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .ct-agency { grid-template-columns: 1fr; } .ct-agency > div + div { border-left: 0; border-top: 1px solid var(--border, #e9e5e5); } .ct-table th, .ct-table td { padding: 12px 14px; } }
+  </style>
+  <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Mabayuan Express — home">
+        <div class="brand-mark"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="40" height="40"></div>
+        <div class="brand-copy"><div>Mabayuan Express</div><small>Barangay Mabayuan</small></div>
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" onclick="document.getElementById('topNav').classList.toggle('open')">☰</button>
+      <nav class="top-links" id="topNav">
+        <button class="nav-close" onclick="document.getElementById('topNav').classList.remove('open')" aria-label="Close menu">✕</button>
+        <a href="/">Home</a>
+        <a href="/help/about">About</a><a href="/help/faq">FAQ</a><a href="/help/contact" aria-current="page">Contact</a>
+        <a href="/login" class="btn btn-small btn-ghost">Log in</a>
+      </nav>
+    </header>
+    <main class="container hp">
+      <div class="hp-head">
+        <span class="hp-eyebrow">Contact us</span>
+        <h1>Get in touch</h1>
+        <p class="hp-lead">Questions about your account or a document request? Call, email or visit the Barangay Hall.</p>
+        <div class="ct-actions">
+          <a class="btn" href="tel:+63476023900">Call (047) 602-3900</a>
+          <a class="btn btn-ghost" href="mailto:BarangayMabayuan2018@gmail.com">Email the Barangay</a>
+        </div>
+      </div>
+
+      <dl class="ct-grid">
+        <div class="hp-card ct-card"><dt>Telephone</dt><dd><a href="tel:+63476023900">(047) 602-3900</a></dd><small>Barangay Hall hotline</small></div>
+        <div class="hp-card ct-card"><dt>Email</dt><dd><a href="mailto:BarangayMabayuan2018@gmail.com">BarangayMabayuan2018@gmail.com</a></dd><small>We reply within 3 working days</small></div>
+        <div class="hp-card ct-card"><dt>Office hours</dt><dd>Monday to Friday<br>8:00 AM – 4:30 PM</dd><small>Closed on weekends and holidays</small></div>
+      </dl>
+
+      <section class="ct-section" aria-labelledby="ctVisit">
+        <h2 id="ctVisit">Visit us</h2>
+        <div class="ct-two">
+          <div class="hp-card" style="overflow:hidden">
+            <table class="ct-table">
+              <thead><tr><th>Office</th><th>Handles</th></tr></thead>
+              <tbody>
+                <tr><td>Office of the Barangay Secretary</td><td>Clearances and certificates</td></tr>
+                <tr><td>Office of the Barangay Treasurer</td><td>Fees, official receipts, court and truck rentals</td></tr>
+                <tr><td>Office of the Lupon Tagapamayapa</td><td>Complaints and mediation</td></tr>
+                <tr><td>Office of the VAWC Desk Officer</td><td>VAWC complaints and protection orders</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <dl class="hp-card ct-card">
+            <dt>Address</dt>
+            <dd>Barangay Hall, Otero Ave.<br>Mabayuan, Olongapo City</dd>
+            <small>All offices are at the Barangay Hall and share the hotline (047) 602-3900.</small>
+            <div class="ct-actions"><a class="btn btn-small btn-ghost" href="https://www.google.com/maps/search/?api=1&query=Barangay+Hall+Otero+Ave+Mabayuan+Olongapo+City" target="_blank" rel="noopener">Open in Google Maps</a></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="ct-section" aria-labelledby="ctFeedback">
+        <h2 id="ctFeedback">Feedback and complaints</h2>
+        <div class="ct-two">
+          <div class="hp-card ct-steps">
+            <ol>
+              <li>Get a feedback or complaint form at the Barangay Hall, or call or email the Barangay.</li>
+              <li>The Punong Barangay reviews it.</li>
+              <li>It is acted on within <strong>3 working days</strong>.</li>
+            </ol>
+            <p>For problems with the online system (logging in, requests or emails), include your name, email and transaction number so we can find your record quickly.</p>
+          </div>
+          <div class="hp-card">
+            <div style="padding:18px 20px 4px"><b style="font-size:13px;color:var(--muted,#7a7173);letter-spacing:.05em">GOVERNMENT HOTLINES</b></div>
+            <div class="ct-agency">
+              <div><b>CCB</b><span>0908-881-6565</span><br><small style="color:var(--muted,#7a7173)">SMS</small></div>
+              <div><b>PCC</b><span>8888</span></div>
+              <div><b>ARTA</b><span><a href="mailto:complaints@arta.gov.ph" style="color:var(--primary,#9b3f4a)">complaints@arta.gov.ph</a></span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/assets/js/common.js?v=10"></script>
+  <script>
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/assets/sw.js').catch(() => {}));
+  </script>
+</body>
+</html>

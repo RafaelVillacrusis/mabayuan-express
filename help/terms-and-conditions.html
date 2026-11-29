@@ -3,22 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Terms &amp; Conditions — Mabayuan Express</title>
+  <title>Terms and Conditions — Mabayuan Express</title>
   <meta name="theme-color" content="#7f323c">
   <link rel="manifest" href="/assets/manifest.json">
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
   <link rel="stylesheet" href="/assets/css/style.css" />
   <style>
-    .help-page { padding: 32px 0 48px; }
-    .help-page .panel { max-width: 880px; margin: 0 auto 20px; padding: 32px 36px; }
-    .help-page h1 { font-size: clamp(26px, 3.4vw, 34px); margin: 0 0 6px; letter-spacing: -0.025em; }
-    .help-page h2 { font-size: 18px; margin: 26px 0 8px; }
-    .help-page p, .help-page li { color: #4a4345; line-height: 1.7; font-size: 15px; }
-    .help-page ul, .help-page ol { padding-left: 20px; }
-    .help-lead { color: var(--muted, #7a7173) !important; margin: 0 0 18px; }
+    .hp { padding: 36px 0 56px; }
+    main.container.hp { width: min(1320px, calc(100% - 48px)); flex: 1 0 auto; }
+    .hp-eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary, #9b3f4a); }
+    .hp h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.03em; margin: 10px 0 12px; }
+    .hp-lead { font-size: 16.5px; color: var(--muted, #7a7173); line-height: 1.65; margin: 0; max-width: 640px; }
+    .hp-card { background: #fff; border: 1px solid var(--border, #e9e5e5); border-radius: 16px; box-shadow: 0 1px 2px rgba(31,27,28,.04); }
+    .hp-head { margin-bottom: 28px; }
     .top-links a[aria-current="page"] { background: rgba(255,255,255,.18); color: #fff; }
-    @media (max-width: 640px) { .help-page .panel { padding: 22px 18px; } }
+    @media (max-width: 640px) { main.container.hp { width: calc(100% - 32px); } }
+    .lg-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: start; }
+    .lg-toc { position: sticky; top: 84px; padding: 18px; }
+    .lg-toc strong { display: block; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #7a7173); margin-bottom: 10px; }
+    .lg-toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; counter-reset: t; }
+    .lg-toc a { display: flex; gap: 8px; padding: 7px 10px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--text-2, #4a4345); text-decoration: none; line-height: 1.35; }
+    .lg-toc a::before { counter-increment: t; content: counter(t) "."; color: var(--primary, #9b3f4a); min-width: 18px; }
+    .lg-toc a:hover { background: #f8f1f2; color: var(--primary, #9b3f4a); }
+    .lg-body { padding: 34px 40px; counter-reset: sec; }
+    .lg-body section { scroll-margin-top: 90px; }
+    .lg-body section + section { border-top: 1px solid var(--border, #e9e5e5); margin-top: 26px; padding-top: 26px; }
+    .lg-body h2 { font-size: 19px; letter-spacing: -0.01em; margin: 0 0 10px; display: flex; gap: 10px; }
+    .lg-body h2::before { counter-increment: sec; content: counter(sec) "."; color: var(--primary, #9b3f4a); }
+    .lg-body p, .lg-body li { color: #4a4345; line-height: 1.75; font-size: 15px; }
+    .lg-body p { margin: 0 0 10px; }
+    .lg-body ul { margin: 0 0 10px; padding-left: 20px; }
+    .lg-body li { margin-bottom: 4px; }
+    .lg-body a { color: var(--primary, #9b3f4a); font-weight: 600; }
+    .lg-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .lg-meta span { font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--border, #e9e5e5); color: var(--text-2, #4a4345); }
+    .lg-note { margin-top: 26px; padding: 16px 18px; border-radius: 12px; background: #fbf6f7; border: 1px solid #f0e0e2; font-size: 14px; color: #4a4345; }
+    @media (max-width: 900px) { .lg-layout { grid-template-columns: 1fr; } .lg-toc { position: static; } .lg-body { padding: 24px 20px; } }
   </style>
   <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
 </head>
@@ -29,28 +50,57 @@
         <div class="brand-mark"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="40" height="40"></div>
         <div class="brand-copy"><div>Mabayuan Express</div><small>Barangay Mabayuan</small></div>
       </a>
-      <button class="nav-toggle" id="navToggle" aria-label="Open menu" onclick="document.getElementById('topNav').classList.toggle('open')">☰</button>
+      <button class="nav-toggle" aria-label="Open menu" onclick="document.getElementById('topNav').classList.toggle('open')">☰</button>
       <nav class="top-links" id="topNav">
         <button class="nav-close" onclick="document.getElementById('topNav').classList.remove('open')" aria-label="Close menu">✕</button>
         <a href="/">Home</a>
-        <a href="/help/about">About</a><a href="/help/faq">FAQ</a>
+        <a href="/help/about">About</a><a href="/help/faq">FAQ</a><a href="/help/contact">Contact</a>
         <a href="/login" class="btn btn-small btn-ghost">Log in</a>
       </nav>
     </header>
-    <main class="container help-page">
-
-      <section class="panel">
-        <h1>Terms &amp; Conditions</h1>
-        <p>By using Mabayuan Express, residents agree to provide accurate personal information and valid supporting documents. Requests may be declined if submitted details are incomplete, false, or unverifiable.</p>
-        <p>Admins may update request statuses, assign release dates, and record notes for operational purposes. Continued use of the system means acceptance of these terms.</p>
-      </section>
+    <main class="container hp">
+      <div class="hp-head">
+        <span class="hp-eyebrow">Legal</span>
+        <h1>Terms and Conditions</h1>
+        <p class="hp-lead">The rules for using Mabayuan Express, the online document request system of Barangay Mabayuan, Olongapo City.</p>
+        <div class="lg-meta"><span>Effective: 2026</span><span>Barangay Mabayuan, Olongapo City</span></div>
+      </div>
+      <div class="lg-layout">
+        <nav class="hp-card lg-toc" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#accept">Using this system</a></li><li><a href="#eligible">Who can register</a></li><li><a href="#account">Your account</a></li><li><a href="#requests">Requests and approval</a></li><li><a href="#pickup">Fees and pick-up</a></li><li><a href="#conduct">Proper use</a></li><li><a href="#suspend">Suspension</a></li><li><a href="#changes">Changes to these Terms</a></li></ol></nav>
+        <article class="hp-card lg-body">
+          <section id="accept"><h2>Using this system</h2>
+            <p>By creating an account or requesting a document, you agree to these Terms and to our <a href="/help/privacy-policy">Privacy Policy</a>. If you do not agree, please request documents in person at the Barangay Hall.</p>
+          </section>
+          <section id="eligible"><h2>Who can register</h2>
+            <ul><li>Bona fide residents of Barangay Mabayuan.</li><li>One account per person, registered under your own name.</li><li>Accounts are activated only after staff verify your valid ID and Certificate of Residency.</li></ul>
+          </section>
+          <section id="account"><h2>Your account</h2>
+            <ul><li>Give true, complete and current information, and keep it up to date.</li><li>Keep your password private. You are responsible for requests made with your account.</li><li>Tell the Barangay Hall right away if you think someone else has used your account.</li></ul>
+          </section>
+          <section id="requests"><h2>Requests and approval</h2>
+            <ul><li>Every request is reviewed. The Barangay Captain may approve or decline it; declined requests include a reason.</li><li>Details you enter are printed on your document. False or misleading information may lead to the request being declined and the account being suspended.</li><li>Processing times are estimates. Staff set the actual pick-up date and time.</li></ul>
+          </section>
+          <section id="pickup"><h2>Fees and pick-up</h2>
+            <ul><li>Fees follow the Barangay Mabayuan Citizen’s Charter and are paid to the Barangay Treasurer at the Barangay Hall, where you receive an official receipt.</li><li>Documents are released Monday to Friday, 8:00 AM – 4:30 PM, except holidays.</li><li>Bring your transaction number and the valid ID you registered with. Documents are released only to the requester unless the office allows otherwise.</li><li>Documents are not valid without the official barangay dry seal.</li></ul>
+          </section>
+          <section id="conduct"><h2>Proper use</h2>
+            <p>You agree not to:</p>
+            <ul><li>Submit fake, altered or someone else’s documents or IDs.</li><li>Try to access other accounts or parts of the system you are not allowed to use.</li><li>Disrupt the system or use it for anything other than barangay transactions.</li></ul>
+          </section>
+          <section id="suspend"><h2>Suspension</h2>
+            <p>The barangay may decline requests or suspend accounts that break these Terms. Submitting false documents may also be reported to the proper authorities.</p>
+          </section>
+          <section id="changes"><h2>Changes to these Terms</h2>
+            <p>We may update these Terms when our services change. The latest version is always on this page. Questions? See the <a href="/help/contact">Contact page</a>.</p>
+          </section>
+          <div class="lg-note">These Terms are governed by the laws of the Republic of the Philippines.</div>
+        </article>
+      </div>
     </main>
   </div>
-  <script src="/assets/js/common.js?v=9"></script>
+  <script src="/assets/js/common.js?v=10"></script>
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('/assets/sw.js').catch(() => {}));
-    }
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/assets/sw.js').catch(() => {}));
   </script>
 </body>
 </html>

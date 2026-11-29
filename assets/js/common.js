@@ -11,7 +11,7 @@ function footerHtml() {
         <a href="/help/faq">FAQ</a>
         <a href="/help/privacy-policy">Privacy</a>
         <a href="/help/terms-and-conditions">Terms</a>
-        <a href="mailto:mabayuan.express@gmail.com">Contact</a>
+        <a href="/help/contact">Contact</a>
       </nav>
     </footer>`;
 }
