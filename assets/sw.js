@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mabayuan-express-v13';
+const CACHE_NAME = 'mabayuan-express-v15';
 const STATIC_ASSETS = [
   '/',
   '/assets/css/style.css',

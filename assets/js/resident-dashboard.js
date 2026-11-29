@@ -83,8 +83,8 @@ async function loadResidentRequests() {
   );
   const note = document.getElementById('rdFilterNote');
   if (note) note.textContent = filter === 'all'
-    ? 'Showing all requests. Click a card above to filter by status.'
-    : `Showing ${FILTER_LABELS[filter] || filter} requests only.`;
+    ? 'All requests'
+    : `${FILTER_LABELS[filter] || filter} only`;
 }
 
 const FILTER_LABELS = { pending: 'Pending', processing: 'Processing', ready: 'Ready for Pickup', declined: 'Declined' };

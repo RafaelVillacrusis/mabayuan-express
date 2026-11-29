@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mabayuan Express</title>
   <link rel="stylesheet" href="/assets/css/style.css" />
-  <link rel="stylesheet" href="/assets/css/theme.css?v=1" />
+  <link rel="stylesheet" href="/assets/css/theme.css?v=3" />
   <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
 </head>
 <body>
@@ -43,27 +43,24 @@
           .lp-main .hero-copy p { font-size:16.5px; max-width:760px; }
         }
       </style>
-      <section class="hero">
-        <div class="hero-art">
-          <div class="logo-stack">
-            <div class="big-logo" style="border:none;background:transparent;"><img src="/assets/img/logo.png" alt="Barangay Mabayuan seal" class="mx-logo mx-logo-lg" width="120" height="120"></div>
-            <h2 style="margin:0">MABAYUAN EXPRESS</h2>
-            <p style="margin:8px 0 0;color:#736a6b;letter-spacing:2px;">REQUEST • TRACK • RELEASE</p>
-          </div>
+      <section class="mx-hero" aria-labelledby="mxHeroTitle">
+        <img class="mx-hero-seal" src="/assets/img/logo.png" alt="Barangay Mabayuan seal" width="112" height="112">
+        <span class="mx-eyebrow">Barangay Mabayuan · Olongapo City</span>
+        <h1 id="mxHeroTitle">Barangay documents, made simple.</h1>
+        <p>Request online. Pick up when it's ready.</p>
+        <div class="mx-hero-actions">
+          <a class="btn" href="/resident/register">Create an account</a>
+          <a class="btn btn-ghost" href="/login">Log in</a>
         </div>
-        <div class="hero-copy">
-          <h1>Barangay document requests with clear approval and release tracking</h1>
-          <p>Request barangay documents online and track them until pickup.</p>
-          <div class="button-row">
-            <a class="btn" href="/resident/register">Create resident account</a>
-            <a class="btn btn-ghost" href="/login">Login</a>
-          </div>
-        </div>
+        <ol class="mx-steps" aria-label="How it works">
+          <li><span>1</span>Request</li>
+          <li><span>2</span>Get approved</li>
+          <li><span>3</span>Pick up</li>
+        </ol>
       </section>
 
       <section class="services-section">
-        <h2 class="section-title" style="font-size:22px; text-align:center;">Available Services</h2>
-        <p class="services-hint">Tap to preview a sample</p>
+        <h2 class="section-title mx-section-title">Documents</h2>
         <div class="services-grid">
 
           <!-- Barangay Clearance -->
@@ -417,10 +414,6 @@
               <span class="lp-ann-count" id="lpAnnCount" aria-live="polite"></span>
               <button type="button" class="lp-ann-arrow" id="lpAnnNext" aria-label="Next announcement">›</button>
             </div>
-          </div>
-          <div class="lp-ann-foot">
-            Residents also receive these in their account.
-            <a href="/login">Log in</a> or <a href="/resident/register">create an account</a>.
           </div>
         </div>
       </section>

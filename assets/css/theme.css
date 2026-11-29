@@ -32,7 +32,13 @@
 /* ── Base ───────────────────────────────────────────────────────────── */
 body {
   font-family: var(--font);
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1200px 700px at -5% -15%, rgba(155, 63, 74, .26), transparent 60%),
+    radial-gradient(1000px 650px at 105% -5%, rgba(222, 160, 110, .24), transparent 58%),
+    radial-gradient(1100px 800px at 50% 115%, rgba(110, 135, 175, .22), transparent 62%),
+    linear-gradient(160deg, #fbf3f1 0%, #f4f0ef 45%, #eef1f5 100%);
+  background-attachment: fixed;
   color: var(--text);
   font-size: 14.5px;
   line-height: 1.55;
@@ -284,7 +290,7 @@ label.form-label, span.form-label { color: var(--text-2); font-weight: 600; font
 .site-footer h4, .site-footer h3 { color: #fff; }
 
 /* ── Sign-in pages: light canvas, flat card ────────────────────────── */
-body:has(.auth-bg), body:has(.auth-card) { background: var(--bg) !important; font-family: var(--font) !important; }
+body:has(.auth-bg), body:has(.auth-card) { background-color: var(--bg) !important; background-image: radial-gradient(900px 600px at 10% 0%, rgba(155,63,74,.16), transparent 60%), radial-gradient(800px 600px at 100% 100%, rgba(120,140,170,.14), transparent 60%), linear-gradient(180deg,#faf7f6,#f1efee) !important; background-attachment: fixed !important; font-family: var(--font) !important; }
 .auth-bg::before, .auth-bg::after { display: none !important; }
 .auth-card { box-shadow: var(--shadow) !important; border: 1px solid var(--border); border-radius: 18px !important; }
 .auth-head { background: var(--primary) !important; }
@@ -293,6 +299,40 @@ body:has(.auth-bg), body:has(.auth-card) { background: var(--bg) !important; fon
 .btn-auth { background: var(--primary) !important; box-shadow: 0 1px 2px rgba(94, 37, 45, .2) !important; letter-spacing: 0 !important; }
 .btn-auth:hover { background: var(--primary-dark) !important; transform: none !important; }
 .auth-card .input { background: #fff; border: 1px solid var(--border-strong); }
+
+/* ── Landing hero ──────────────────────────────────────────────────── */
+.mx-hero { text-align: center; padding: 64px 16px 48px; max-width: 760px; margin: 0 auto; }
+.mx-hero-seal { width: 112px; height: 112px; margin: 0 auto 18px; filter: drop-shadow(0 8px 18px rgba(94, 37, 45, .18)); }
+.mx-eyebrow { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); background: rgba(255,255,255,.7); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; }
+.mx-hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 800; margin: 18px 0 12px; }
+.mx-hero p { font-size: 17px; color: var(--muted); margin: 0; }
+.mx-hero-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+.mx-hero-actions .btn { min-width: 150px; min-height: 46px; }
+.mx-steps { list-style: none; display: inline-flex; gap: 8px; margin: 34px 0 0; padding: 6px; background: rgba(255,255,255,.75); border: 1px solid var(--border); border-radius: 999px; flex-wrap: wrap; justify-content: center; }
+.mx-steps li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; font-size: 13.5px; font-weight: 600; color: var(--text-2); }
+.mx-steps li span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-tint); color: var(--primary); font-size: 12px; font-weight: 700; }
+.mx-section-title { font-size: 20px !important; text-align: center; margin-bottom: 16px !important; }
+.lp-card { background: rgba(255,255,255,.88); }
+.lp-board { align-items: start !important; }
+.lp-ann-card { min-height: 0 !important; }
+@media (max-width: 600px) { .mx-hero { padding: 40px 8px 32px; } .mx-steps { border-radius: 16px; } }
+
+/* ── Compact footer ────────────────────────────────────────────────── */
+.site-footer.mx-footer {
+  padding-right: 110px !important;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  background: transparent; color: var(--muted); border-top: 1px solid var(--border);
+  padding: 18px 32px; margin-top: 32px; font-size: 13px;
+}
+.mx-footer-brand { display: flex; align-items: center; gap: 10px; }
+.mx-footer-brand img { width: 28px; height: 28px; }
+.mx-footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.site-footer.mx-footer a { color: var(--text-2); margin: 0; font-size: 13px; display: inline; }
+.site-footer.mx-footer a:hover { color: var(--primary); text-decoration: none; }
+@media (max-width: 760px) { .site-footer.mx-footer { justify-content: center; text-align: center; padding: 16px 16px 88px; padding-right: 16px !important; } }
+
+/* Fewer words: order notes on the queues are implied by the dropdown */
+#orderNote, #staffQueueOrderNote { display: none; }
 
 /* ── Motion: keep it subtle ────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {

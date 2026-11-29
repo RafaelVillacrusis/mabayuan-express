@@ -1,27 +1,18 @@
 function footerHtml() {
+  const year = new Date().getFullYear();
   return `
-    <footer class="site-footer">
-      <div>
-        <h4>Mabayuan Express</h4>
-        <p>Barangay document request and tracking portal for online requesting, status tracking, and document release updates.</p>
+    <footer class="site-footer mx-footer">
+      <div class="mx-footer-brand">
+        <img src="/assets/img/logo-96.png" alt="" width="28" height="28">
+        <span>© ${year} Barangay Mabayuan · Olongapo City</span>
       </div>
-      <div>
-        <h4>Access</h4>
-        <a href="/resident/login">Resident Login</a>
-        <a href="/resident/register">Create Resident Account</a>
-      </div>
-      <div>
-        <h4>Help</h4>
+      <nav class="mx-footer-links" aria-label="Footer">
         <a href="/help/about">About</a>
         <a href="/help/faq">FAQ</a>
-        <a href="/help/privacy-policy">Privacy Policy</a>
-        <a href="/help/terms-and-conditions">Terms &amp; Conditions</a>
-      </div>
-      <div>
-        <h4>Contact</h4>
-        <p>mabayuan.express@gmail.com</p>
-        <p>0992-713-0687</p>
-      </div>
+        <a href="/help/privacy-policy">Privacy</a>
+        <a href="/help/terms-and-conditions">Terms</a>
+        <a href="mailto:mabayuan.express@gmail.com">Contact</a>
+      </nav>
     </footer>`;
 }
 

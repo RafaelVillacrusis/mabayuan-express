@@ -54,7 +54,7 @@ async function loadCounts() {
     banner.hidden = false;
     banner.classList.toggle('done', pending === 0);
     banner.innerHTML = pending > 0
-      ? `<div><strong>⏳ ${pending} request${pending === 1 ? ' is' : 's are'} waiting for your decision</strong>Residents are notified by email once you approve or decline. <a href="?status=Pending%20Approval" id="cpShowPending" style="color:inherit;font-weight:700">Show them →</a></div>`
+      ? `<div><strong>⏳ ${pending} request${pending === 1 ? ' is' : 's are'} waiting for your decision</strong><a href="?status=Pending%20Approval" id="cpShowPending" style="color:inherit;font-weight:700">Show them →</a></div>`
       : '<div><strong>🎉 All caught up</strong>There are no requests waiting for your decision.</div>';
     document.getElementById('cpShowPending')?.addEventListener('click', async e => {
       e.preventDefault();
