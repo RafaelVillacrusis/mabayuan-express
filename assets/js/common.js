@@ -29,9 +29,9 @@ function mountFooter() {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-  // Only mount footer on the landing page
+  // Footer on the landing and help pages
   const path = window.location.pathname;
-  if (path === '/' || path === '/index.html') {
+  if (path === '/' || path === '/index.html' || path.startsWith('/help/')) {
     mountFooter();
   }
 });

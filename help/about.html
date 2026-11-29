@@ -2,113 +2,103 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-    <link rel="manifest" href="/assets/manifest.json">
-  <meta name="theme-color" content="#a64d57">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Mabayuan">
-  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>about</title>
+  <title>About — Mabayuan Express</title>
+  <meta name="theme-color" content="#7f323c">
+  <link rel="manifest" href="/assets/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
   <link rel="stylesheet" href="/assets/css/style.css" />
+  <style>
+    .help-page { padding: 32px 0 48px; }
+    .help-page .panel { max-width: 880px; margin: 0 auto 20px; padding: 32px 36px; }
+    .help-page h1 { font-size: clamp(26px, 3.4vw, 34px); margin: 0 0 6px; letter-spacing: -0.025em; }
+    .help-page h2 { font-size: 18px; margin: 26px 0 8px; }
+    .help-page p, .help-page li { color: #4a4345; line-height: 1.7; font-size: 15px; }
+    .help-page ul, .help-page ol { padding-left: 20px; }
+    .help-lead { color: var(--muted, #7a7173) !important; margin: 0 0 18px; }
+    .top-links a[aria-current="page"] { background: rgba(255,255,255,.18); color: #fff; }
+    @media (max-width: 640px) { .help-page .panel { padding: 22px 18px; } }
+    .ab-hero { text-align: center; padding: 8px 0 6px; }
+    .ab-hero img { width: 104px; height: 104px; margin: 0 auto 14px; filter: drop-shadow(0 6px 14px rgba(94,37,45,.18)); }
+    .ab-hero p { margin: 0 auto; max-width: 560px; }
+    .ab-steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin: 26px 0 4px; padding: 0; list-style: none; }
+    .ab-steps li { border: 1px solid var(--border, #e9e5e5); border-radius: 14px; padding: 18px; background: #fff; }
+    .ab-steps strong { display: block; font-size: 15px; color: var(--text, #1f1b1c); margin: 8px 0 2px; }
+    .ab-steps span { font-size: 13.5px; color: var(--muted, #7a7173); }
+    .ab-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-tint, #f8eef0); color: var(--primary, #9b3f4a); font-weight: 700; font-size: 13px; }
+    .ab-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .ab-docs li { display: flex; justify-content: space-between; gap: 10px; border: 1px solid var(--border, #e9e5e5); border-radius: 12px; padding: 12px 14px; background: #fff; font-size: 14px; line-height: 1.4; }
+    .ab-docs b { color: var(--text, #1f1b1c); font-weight: 600; }
+    .ab-docs em { font-style: normal; color: var(--primary, #9b3f4a); font-weight: 700; white-space: nowrap; }
+    .ab-info { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin: 0; }
+    .ab-info div { border-radius: 14px; padding: 16px 18px; background: #fbf8f8; border: 1px solid var(--border, #e9e5e5); }
+    .ab-info dt { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #7a7173); margin-bottom: 4px; }
+    .ab-info dd { margin: 0; font-size: 14.5px; color: var(--text, #1f1b1c); font-weight: 600; line-height: 1.5; }
+    .ab-info a { color: var(--primary, #9b3f4a); }
+    .ab-cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+    @media (max-width: 720px) { .ab-steps, .ab-info { grid-template-columns: 1fr; } }
+  </style>
+  <link rel="stylesheet" href="/assets/css/theme.css?v=5" />
 </head>
 <body>
   <div class="page-shell">
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" style="background:transparent;padding:0;overflow:visible;"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Document body -->
-  <rect x="6" y="3" width="20" height="26" rx="3" fill="rgba(255,255,255,0.22)"/>
-  <!-- Folded corner -->
-  <path d="M20 3 L26 9 L20 9 Z" fill="rgba(255,255,255,0.18)"/>
-  <path d="M20 3 L20 9 L26 9" stroke="rgba(255,255,255,0.55)" stroke-width="1" fill="none"/>
-  <!-- Lines representing text -->
-  <line x1="10" y1="14" x2="22" y2="14" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="18" x2="22" y2="18" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10" y1="22" x2="17" y2="22" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
-  <!-- Checkmark circle badge -->
-  <circle cx="26" cy="28" r="7" fill="#fff"/>
-  <circle cx="26" cy="28" r="7" fill="none" stroke="rgba(139,33,49,0.15)" stroke-width="1"/>
-  <polyline points="22.5,28 25,30.5 29.5,25.5" stroke="#8b2131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg></div>
-        <div class="brand-copy"><div>Mabayuan Express</div><small>Help page</small></div>
-      </div>
-      <nav class="top-links">
+      <a class="brand" href="/" aria-label="Mabayuan Express — home">
+        <div class="brand-mark"><img src="/assets/img/logo-96.png" alt="Barangay Mabayuan seal" class="mx-logo" width="40" height="40"></div>
+        <div class="brand-copy"><div>Mabayuan Express</div><small>Barangay Mabayuan</small></div>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" onclick="document.getElementById('topNav').classList.toggle('open')">☰</button>
+      <nav class="top-links" id="topNav">
+        <button class="nav-close" onclick="document.getElementById('topNav').classList.remove('open')" aria-label="Close menu">✕</button>
         <a href="/">Home</a>
-        <a href="/resident/login">Resident Login</a>
-        
+        <a href="/help/about" aria-current="page">About</a><a href="/help/faq">FAQ</a>
+        <a href="/login" class="btn btn-small btn-ghost">Log in</a>
       </nav>
-      <a class="topbar-back-btn" href="/" onclick="if(history.length>1){event.preventDefault();history.back()}" aria-label="Go back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></a>
     </header>
     <main class="container help-page">
       <section class="panel">
-        <h1>About</h1>
-        <p>Mabayuan Express is a barangay online document request system designed for residents of Mabayuan. Residents can register, submit requests, monitor status changes, and receive notifications once their requests are reviewed or ready for pickup.</p>
-        <p>The system also helps administrators manage resident approvals, review incoming document requests, add release dates, and keep records organized through transaction numbers.</p>
-      </section>
-    </main>
-    
-  </div>
-  <script src="/assets/js/common.js"></script>
-  
-  <style>
-    @keyframes helpPageEnter {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .page-shell > main {
-      animation: helpPageEnter 0.4s cubic-bezier(0.4,0,0.2,1) both;
-    }
-    #fade-overlay {
-      position: fixed; inset: 0; z-index: 9999;
-      background: #ffffff;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.22s ease;
-    }
-    #fade-overlay.show { opacity: 1; }
-    .topbar-back-btn {
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-    .topbar-back-btn:hover {
-      transform: translateX(-4px);
-      opacity: 0.8;
-    }
-    .panel {
-      transition: box-shadow 0.25s ease, transform 0.25s ease;
-    }
-    .panel:hover {
-      box-shadow: 0 20px 40px rgba(68,29,34,.1);
-      transform: translateY(-2px);
-    }
-  </style>
+        <div class="ab-hero">
+          <img src="/assets/img/logo.png" alt="Barangay Mabayuan seal" width="104" height="104">
+          <h1>About Mabayuan Express</h1>
+          <p class="help-lead">The online document request system of Barangay Mabayuan, Olongapo City.</p>
+        </div>
+        <ol class="ab-steps" aria-label="How it works">
+          <li><span class="ab-num">1</span><strong>Request online</strong><span>Choose a document and its purpose.</span></li>
+          <li><span class="ab-num">2</span><strong>Track progress</strong><span>Get email updates at every step.</span></li>
+          <li><span class="ab-num">3</span><strong>Pick up</strong><span>Claim it at the Barangay Hall.</span></li>
+        </ol>
 
+        <h2>Available documents</h2>
+        <ul class="ab-docs" id="abDocs"><li><b>Loading…</b></li></ul>
+
+        <h2>Visit us</h2>
+        <dl class="ab-info">
+          <div><dt>Office hours</dt><dd>Mon–Fri<br>8:00 AM – 4:30 PM</dd></div>
+          <div><dt>Location</dt><dd>Barangay Hall, Mabayuan<br>Olongapo City</dd></div>
+          <div><dt>Contact</dt><dd><a href="mailto:mabayuan.express@gmail.com">mabayuan.express@gmail.com</a><br>0992-713-0687</dd></div>
+        </dl>
+
+        <div class="ab-cta">
+          <a class="btn" href="/resident/register">Create an account</a>
+          <a class="btn btn-ghost" href="/help/faq">Read the FAQ</a>
+        </div>
+      </section>
+      <script>
+        fetch('/api/public/documents').then(r => r.ok ? r.json() : []).then(docs => {
+          const el = document.getElementById('abDocs');
+          if (!docs.length) { el.innerHTML = '<li><b>Visit the Barangay Hall for the list of documents.</b></li>'; return; }
+          const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+          el.innerHTML = docs.map(d => `<li><b>${esc(d.document_name)}</b><em>${Number(d.price) > 0 ? '₱' + Number(d.price).toFixed(2) : 'Free'}</em></li>`).join('');
+        }).catch(() => { document.getElementById('abDocs').innerHTML = '<li><b>Visit the Barangay Hall for the list of documents.</b></li>'; });
+      </script>
+    </main>
+  </div>
+  <script src="/assets/js/common.js?v=9"></script>
   <script>
-  (function () {
-    var overlay = document.createElement("div");
-    overlay.id = "fade-overlay";
-    document.body.appendChild(overlay);
-    function clearOverlay() { overlay.classList.remove("show"); }
-    clearOverlay();
-    window.addEventListener("pageshow", clearOverlay);
-    document.addEventListener("click", function (e) {
-      var anchor = e.target.closest("a[href]");
-      if (!anchor) return;
-      var href = anchor.getAttribute("href");
-      if (!href || href.startsWith("#") || href.startsWith("javascript") ||
-          anchor.target === "_blank" || href.startsWith("http")) return;
-      if (anchor.classList.contains("topbar-back-btn")) return;
-      e.preventDefault();
-      overlay.classList.add("show");
-      setTimeout(function () { window.location.href = href; }, 200);
-    });
-  })();
-  <\/script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/assets/sw.js");
-    });
-  }
-</script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/assets/sw.js').catch(() => {}));
+    }
+  </script>
 </body>
 </html>
