@@ -428,76 +428,115 @@ Rules:
   return { commentary: { overview: String(c.overview).trim(), observations: clean(c.observations), recommendations: clean(c.recommendations) }, result };
 }
 
-function listLines(items) { return items.map(s => `- ${s}`).join('\n'); }
+/* ── Report layout: every section is a table ───────────────────────────────
+ * A report is { title, meta: [[label, value]], blocks: [...], note }.
+ * Blocks: { heading, text } or { heading, columns, rows, total?, align? }.
+ * The page renders it as HTML tables; reportText() gives the same report as plain text. */
+const numbered = (items, label) => ({ columns: ['#', label], rows: items.map((s, i) => [String(i + 1), s]), align: ['c', 'l'] });
 
-function buildRequestReport(f, c, meta) {
+function requestReportDoc(f, c, meta) {
   const s = f.status;
-  const lines = [];
-  lines.push('SUMMARY OF DOCUMENT REQUESTS');
-  lines.push('Barangay Mabayuan, Olongapo City');
-  lines.push(`Reporting period: ${longDate(f.from)} to ${longDate(f.to)}`);
-  lines.push(`Prepared by: ${meta.preparedBy} · Generated ${meta.generatedAt}`);
-  lines.push('', 'OVERVIEW', c.overview);
-  lines.push('', 'KEY FIGURES');
-  lines.push(listLines([
-    `Total requests received: ${f.total}`,
-    `Waiting for Captain's approval: ${s.pending} (${pct(s.pending, f.total)})`,
-    `Approved, being processed by staff: ${s.approved} (${pct(s.approved, f.total)})`,
-    `Ready for pickup: ${s.ready} (${pct(s.ready, f.total)})`,
-    `Claimed: ${s.claimed} (${pct(s.claimed, f.total)})`,
-    `Declined: ${s.declined} (${pct(s.declined, f.total)})`,
-    `Approval rate (of requests already decided): ${f.approvalRate == null ? 'no decisions yet' : (f.approvalRate * 100).toFixed(1) + '%'}`,
-    `Average days from request to release date: ${f.avgDaysToRelease == null ? 'no release dates set yet' : f.avgDaysToRelease + ` days (based on ${f.releasedCount} request${f.releasedCount === 1 ? '' : 's'})`}`,
-    `Total fees of requests (excluding declined): ${peso(f.feesActive)}`,
-    `Fees of documents already claimed: ${peso(f.feesClaimed)}`,
-  ]));
-  lines.push('', 'DOCUMENT DEMAND');
-  lines.push(f.documents.map((d, i) => `${i + 1}. ${d.document_name}: ${d.n} request${d.n === 1 ? '' : 's'} (${pct(d.n, f.total)}) · fees ${peso(d.fees)}`).join('\n'));
+  const row = (label, n) => [label, String(n), pct(n, f.total)];
+  const blocks = [
+    { heading: 'Overview', text: c.overview },
+    { heading: 'Requests by status', columns: ['Status', 'Requests', 'Share'], align: ['l', 'r', 'r'],
+      rows: [
+        row("Waiting for Captain's approval", s.pending),
+        row('Approved, being processed by staff', s.approved),
+        row('Ready for pickup', s.ready),
+        row('Claimed', s.claimed),
+        row('Declined', s.declined),
+      ],
+      total: ['Total requests', String(f.total), '100%'] },
+    { heading: 'Key figures', columns: ['Measure', 'Value'], align: ['l', 'r'],
+      rows: [
+        ['Approval rate (of requests already decided)', f.approvalRate == null ? 'No decisions yet' : (f.approvalRate * 100).toFixed(1) + '%'],
+        ['Average days from request to release date', f.avgDaysToRelease == null ? 'No release dates yet' : `${f.avgDaysToRelease} days (${f.releasedCount} request${f.releasedCount === 1 ? '' : 's'})`],
+        ['Busiest day of the week', f.busiestDay ? `${f.busiestDay.day} (${f.busiestDay.n})` : '—'],
+        ['Total fees of requests (excluding declined)', peso(f.feesActive)],
+        ['Fees of documents already claimed', peso(f.feesClaimed)],
+      ] },
+    { heading: 'Document demand', columns: ['#', 'Document', 'Requests', 'Share', 'Fees'], align: ['c', 'l', 'r', 'r', 'r'],
+      rows: f.documents.map((d, i) => [String(i + 1), d.document_name, String(d.n), pct(d.n, f.total), peso(d.fees)]),
+      total: ['', 'Total', String(f.total), '100%', peso(f.documents.reduce((t, d) => t + Number(d.fees || 0), 0))] },
+  ];
   if (f.purposes.length) {
-    lines.push('', 'TOP PURPOSES');
-    lines.push(listLines(f.purposes.map(p => `${p.purpose}: ${p.n}`)));
+    blocks.push({ heading: 'Top purposes', columns: ['#', 'Purpose', 'Requests'], align: ['c', 'l', 'r'],
+      rows: f.purposes.map((p, i) => [String(i + 1), p.purpose, String(p.n)]) });
   }
-  lines.push('', f.monthly ? 'REQUESTS PER MONTH' : 'REQUESTS PER WEEK');
-  lines.push(listLines(f.volume.map(v => {
-    const label = f.monthly
-      ? new Date(`${v.period}-01T00:00:00Z`).toLocaleDateString('en-PH', { timeZone: 'UTC', month: 'long', year: 'numeric' })
-      : `Week of ${longDate(v.period)}`;
-    return `${label}: ${v.n}`;
-  })));
-  if (f.busiestDay) lines.push(`Busiest day of the week: ${f.busiestDay.day} (${f.busiestDay.n} request${f.busiestDay.n === 1 ? '' : 's'})`);
-  lines.push('', 'NEW RESIDENT REGISTRATIONS');
-  lines.push(listLines([
-    `Total registrations: ${f.registrations.total}`,
-    `Approved: ${f.registrations.approved} · Pending verification: ${f.registrations.pending} · Declined: ${f.registrations.declined}`,
-  ]));
-  if (c.observations.length) lines.push('', 'OBSERVATIONS', listLines(c.observations));
-  if (c.recommendations.length) lines.push('', 'RECOMMENDATIONS', listLines(c.recommendations));
-  lines.push('', meta.aiUsed
-    ? 'Note: All figures are calculated directly from Mabayuan Express records. The overview, observations, and recommendations were drafted by AI. Review them before use.'
-    : 'Note: All figures are calculated directly from Mabayuan Express records.');
-  return lines.join('\n');
+  blocks.push({ heading: f.monthly ? 'Requests per month' : 'Requests per week',
+    columns: [f.monthly ? 'Month' : 'Week of', 'Requests'], align: ['l', 'r'],
+    rows: f.volume.map(v => [
+      f.monthly ? new Date(`${v.period}-01T00:00:00Z`).toLocaleDateString('en-PH', { timeZone: 'UTC', month: 'long', year: 'numeric' }) : longDate(v.period),
+      String(v.n)]),
+    total: ['Total', String(f.volume.reduce((t, v) => t + v.n, 0))] });
+  blocks.push({ heading: 'New resident registrations', columns: ['Status', 'Registrations'], align: ['l', 'r'],
+    rows: [['Approved', String(f.registrations.approved)], ['Pending verification', String(f.registrations.pending)], ['Declined', String(f.registrations.declined)]],
+    total: ['Total', String(f.registrations.total)] });
+  if (c.observations.length) blocks.push({ heading: 'Observations', ...numbered(c.observations, 'Observation') });
+  if (c.recommendations.length) blocks.push({ heading: 'Recommendations', ...numbered(c.recommendations, 'Recommendation') });
+  return {
+    title: 'Summary of Document Requests',
+    meta: reportMeta(f, meta),
+    blocks,
+    note: meta.aiUsed
+      ? 'All figures are calculated directly from Mabayuan Express records. The overview, observations and recommendations were drafted by AI. Review them before use.'
+      : 'All figures are calculated directly from Mabayuan Express records.',
+  };
 }
 
-function buildInquiryReport(f, c, meta) {
-  const lines = [];
-  lines.push('SUMMARY OF RESIDENT INQUIRIES');
-  lines.push('Barangay Mabayuan, Olongapo City');
-  lines.push(`Reporting period: ${longDate(f.from)} to ${longDate(f.to)}`);
-  lines.push(`Prepared by: ${meta.preparedBy} · Generated ${meta.generatedAt}`);
-  lines.push('', 'OVERVIEW', c.overview);
-  lines.push('', 'INQUIRIES BY CATEGORY');
-  lines.push(listLines([`Total inquiries: ${f.total}`, ...f.categories.map(x => `${x.category}: ${x.n} (${pct(x.n, f.total)})`)]));
-  if (f.topics.length) {
-    lines.push('', 'MOST ASKED-ABOUT TOPICS');
-    lines.push(f.topics.map((t, i) => `${i + 1}. ${t.topic}: ${t.n}`).join('\n'));
-  }
-  if (c.observations.length) lines.push('', 'OBSERVATIONS', listLines(c.observations));
-  if (c.recommendations.length) lines.push('', 'RECOMMENDATIONS', listLines(c.recommendations));
-  lines.push('', meta.aiUsed
-    ? 'Note: Counts come from questions residents asked the Mabayuan Express assistant. The overview, observations, and recommendations were drafted by AI. Review them before use.'
-    : 'Note: Counts come from questions residents asked the Mabayuan Express assistant.');
-  return lines.join('\n');
+function inquiryReportDoc(f, c, meta) {
+  const blocks = [
+    { heading: 'Overview', text: c.overview },
+    { heading: 'Inquiries by category', columns: ['Category', 'Inquiries', 'Share'], align: ['l', 'r', 'r'],
+      rows: f.categories.map(x => [x.category, String(x.n), pct(x.n, f.total)]),
+      total: ['Total inquiries', String(f.total), '100%'] },
+  ];
+  if (f.topics.length) blocks.push({ heading: 'Most asked-about topics', columns: ['#', 'Topic', 'Inquiries'], align: ['c', 'l', 'r'],
+    rows: f.topics.map((t, i) => [String(i + 1), t.topic, String(t.n)]) });
+  if (c.observations.length) blocks.push({ heading: 'Observations', ...numbered(c.observations, 'Observation') });
+  if (c.recommendations.length) blocks.push({ heading: 'Recommendations', ...numbered(c.recommendations, 'Recommendation') });
+  return {
+    title: 'Summary of Resident Inquiries',
+    meta: reportMeta(f, meta),
+    blocks,
+    note: meta.aiUsed
+      ? 'Counts come from questions residents asked the Mabayuan Express assistant. The overview, observations and recommendations were drafted by AI. Review them before use.'
+      : 'Counts come from questions residents asked the Mabayuan Express assistant.',
+  };
 }
+
+function reportMeta(f, meta) {
+  return [
+    ['Office', 'Barangay Mabayuan, Olongapo City'],
+    ['Reporting period', `${longDate(f.from)} to ${longDate(f.to)}`],
+    ['Prepared by', meta.preparedBy],
+    ['Generated', meta.generatedAt],
+  ];
+}
+
+/** Same report as plain text: tables become aligned columns. */
+function reportText(doc) {
+  const out = [doc.title.toUpperCase(), ''];
+  out.push(textTable(['Item', 'Details'], doc.meta), '');
+  for (const b of doc.blocks) {
+    out.push(b.heading.toUpperCase());
+    out.push(b.text != null ? b.text : textTable(b.columns, b.total ? [...b.rows, b.total] : b.rows, b.align, !!b.total));
+    out.push('');
+  }
+  out.push(`Note: ${doc.note}`);
+  return out.join('\n');
+}
+function textTable(columns, rows, align = [], hasTotal = false) {
+  const width = columns.map((h, i) => Math.min(60, Math.max(h.length, ...rows.map(r => String(r[i] ?? '').length))));
+  const cell = (v, i) => { const t = String(v ?? '').slice(0, 60); return align[i] === 'r' ? t.padStart(width[i]) : t.padEnd(width[i]); };
+  const line = r => r.map(cell).join('  ').trimEnd();
+  const rule = width.map(w => '-'.repeat(w)).join('  ');
+  const body = rows.map(line);
+  if (hasTotal) body.splice(body.length - 1, 0, rule);
+  return [line(columns), rule, ...body].join('\n');
+}
+
 
 router.post('/api/ai/report', apiRole('staff', 'captain'), staffThrottle, async (req, res) => {
   const type = req.body?.type;
@@ -526,14 +565,15 @@ router.post('/api/ai/report', apiRole('staff', 'captain'), staffThrottle, async 
       const factsKey = crypto.createHash('md5').update(JSON.stringify({ type, ...facts, _where: undefined, _range: undefined })).digest('hex');
       const cachedCommentary = cacheGet(`report-ai:${factsKey}`);
       cacheSet(`report-facts:${factsKey}`, { type, facts, meta }, 30 * 60 * 1000);
-      const build = type === 'requests' ? buildRequestReport : buildInquiryReport;
-      const report = build(facts, cachedCommentary || (type === 'requests' ? basicRequestCommentary(facts) : basicInquiryCommentary(facts)), { ...meta, aiUsed: !!cachedCommentary });
+      const buildDoc = type === 'requests' ? requestReportDoc : inquiryReportDoc;
+      const doc = buildDoc(facts, cachedCommentary || (type === 'requests' ? basicRequestCommentary(facts) : basicInquiryCommentary(facts)), { ...meta, aiUsed: !!cachedCommentary });
+      const report = reportText(doc);
 
       await createAuditLog({
         actorUserId: req.session.user.user_id, actorRole: req.session.user.role, targetType: 'ai_report',
         action: 'AI_REPORT_GENERATED', description: `Generated a ${type} report for ${range.from} to ${range.to}.`, metadata: { type },
       }).catch(() => {});
-      return res.json({ ok: true, report, ai_used: !!cachedCommentary, commentary_key: cachedCommentary ? null : factsKey });
+      return res.json({ ok: true, report, doc, ai_used: !!cachedCommentary, commentary_key: cachedCommentary ? null : factsKey });
     }
 
     // ── Announcement draft: AI writes it, staff review and edit ──
@@ -583,7 +623,7 @@ router.post('/api/ai/report/commentary', apiRole('staff', 'captain'), async (req
   const saved = /^[a-f0-9]{32}$/.test(key) ? cacheGet(`report-facts:${key}`) : null;
   if (!saved) return res.status(404).json({ ok: false, code: 'EXPIRED', message: 'This report has expired. Please generate it again.' });
   const { type, facts, meta } = saved;
-  const build = type === 'requests' ? buildRequestReport : buildInquiryReport;
+  const buildDoc = type === 'requests' ? requestReportDoc : inquiryReportDoc;
   let commentary = cacheGet(`report-ai:${key}`);
   try {
     if (!commentary) {
@@ -592,7 +632,8 @@ router.post('/api/ai/report/commentary', apiRole('staff', 'captain'), async (req
       cacheSet(`report-ai:${key}`, commentary, 30 * 60 * 1000);
       await logUsage({ feature: 'report', status: 'success', latencyMs: out.result.latencyMs, attempts: out.result.attempts });
     }
-    res.json({ ok: true, report: build(facts, commentary, { ...meta, aiUsed: true }), commentary });
+    const doc = buildDoc(facts, commentary, { ...meta, aiUsed: true });
+    res.json({ ok: true, report: reportText(doc), doc, commentary });
   } catch (err) {
     if (!(err instanceof AIError)) console.error('[AI] Report commentary failed:', err);
     await logUsage({ feature: 'report', status: 'fallback', errorCode: err.code || 'INTERNAL', latencyMs: err.latencyMs, attempts: err.attempts || 0 });

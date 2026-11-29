@@ -109,9 +109,10 @@
       <div class="ai-error" id="reportError" hidden></div>
       <div id="reportOutputWrap" hidden>
         <div class="ai-note" id="reportNote"></div>
+        <div class="rp-doc" id="reportDoc" contenteditable="true" spellcheck="false" aria-label="Generated report (editable)" hidden></div>
         <textarea class="textarea input ai-output" id="reportOutput" aria-label="Generated report (editable)"></textarea>
         <div class="ai-actions">
-          <button class="btn btn-outline" type="button" id="copyReport">📋 Copy text</button>
+          <button class="btn btn-outline" type="button" id="copyReport">📋 Copy</button>
           <button class="btn btn-outline" type="button" id="printReport">🖨 Print</button>
           <span class="ai-meta" id="reportMeta"></span>
         </div>
@@ -122,7 +123,7 @@
 
 <nav class="rs-bottom" id="rsBottom" aria-label="Quick navigation"></nav>
 <script src="/assets/js/common.js?v=10"></script>
-<script src="/assets/js/ai-assistant.js?v=5"></script>
+<script src="/assets/js/ai-assistant.js?v=6"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => { navigator.serviceWorker.register("/assets/sw.js"); });

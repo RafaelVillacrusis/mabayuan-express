@@ -56,6 +56,54 @@
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(() => {});
   }
 
+  // ── Report as tables ────────────────────────────────────────────────────────
+  const REPORT_CSS = `
+    .rp-doc { background:#fff; border:1px solid var(--border,#e9e5e5); border-radius:14px; padding:28px 30px; color:#1f1b1c; font:14px/1.55 Inter,'Segoe UI',Arial,sans-serif; outline:none; }
+    .rp-doc:focus { box-shadow:0 0 0 3px rgba(155,63,74,.15); }
+    .rp-head { display:flex; align-items:center; gap:14px; border-bottom:2px solid #7a2d38; padding-bottom:14px; margin-bottom:18px; }
+    .rp-head img { width:54px; height:54px; }
+    .rp-head small { display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#7a7173; }
+    .rp-head h2 { margin:2px 0 0; font-size:20px; letter-spacing:-.01em; color:#1f1b1c; }
+    .rp-doc h3 { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#7a2d38; margin:22px 0 8px; }
+    .rp-doc p { margin:0; color:#3d3537; }
+    .rp-table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    .rp-table th, .rp-table td { border:1px solid #e6dcdd; padding:8px 11px; text-align:left; vertical-align:top; }
+    .rp-table th { background:#f6eff0; font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#5b4648; }
+    .rp-table tbody tr:nth-child(even) td { background:#fcf9f9; }
+    .rp-table .r { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .rp-table .c { text-align:center; width:42px; }
+    .rp-table tfoot td { font-weight:700; background:#f6eff0; }
+    .rp-meta td:first-child { width:190px; font-weight:600; color:#5b4648; background:#fcf9f9; }
+    .rp-note { margin-top:20px !important; font-size:12.5px; color:#7a7173 !important; border-top:1px solid #eee4e5; padding-top:10px; }
+    @media (max-width:640px) { .rp-doc { padding:18px 14px; } .rp-table th, .rp-table td { padding:7px 8px; } .rp-meta td:first-child { width:auto; } }
+  `;
+  (function () { const st = document.createElement('style'); st.textContent = REPORT_CSS; document.head.appendChild(st); })();
+
+  function tableHtml(columns, rows, align = [], total = null, cls = 'rp-table') {
+    const td = (v, i, tag = 'td') => `<${tag}${align[i] === 'r' ? ' class="r"' : align[i] === 'c' ? ' class="c"' : ''}>${escapeHtml(v ?? '')}</${tag}>`;
+    return `<table class="${cls}">`
+      + (columns ? `<thead><tr>${columns.map((h, i) => td(h, i, 'th')).join('')}</tr></thead>` : '')
+      + `<tbody>${rows.map(r => `<tr>${r.map((v, i) => td(v, i)).join('')}</tr>`).join('')}</tbody>`
+      + (total ? `<tfoot><tr>${total.map((v, i) => td(v, i)).join('')}</tr></tfoot>` : '')
+      + '</table>';
+  }
+  function reportHtml(doc) {
+    return `<div class="rp-head"><img src="/assets/img/logo-96.png" alt=""><div><small>Republic of the Philippines · Barangay Mabayuan</small><h2>${escapeHtml(doc.title)}</h2></div></div>`
+      + tableHtml(null, doc.meta, [], null, 'rp-table rp-meta')
+      + doc.blocks.map(b => `<h3>${escapeHtml(b.heading)}</h3>`
+        + (b.text != null ? `<p>${escapeHtml(b.text)}</p>` : tableHtml(b.columns, b.rows, b.align, b.total))).join('')
+      + `<p class="rp-note">Note: ${escapeHtml(doc.note)}</p>`;
+  }
+  let docEdited = false;
+  function showReport(data) {
+    const asTables = !!data.doc;
+    $('reportDoc').hidden = !asTables;
+    $('reportOutput').hidden = asTables;
+    if (asTables) { $('reportDoc').innerHTML = reportHtml(data.doc); docEdited = false; }
+    else $('reportOutput').value = data.report;
+  }
+  const reportIsTables = () => !$('reportDoc').hidden;
+
   // ── Nav ─────────────────────────────────────────────────────────────────────
   callApi('/api/ai/me').then(me => {
     const items = NAV[me.role] || [];
@@ -149,14 +197,14 @@
     try {
       const data = await postJson('/api/ai/report/commentary', { key });
       if (run !== commentaryRun) return;               // a newer report was generated meanwhile
-      if ($('reportOutput').value === originalReport) {
-        $('reportOutput').value = data.report;
+      if (!docEdited && (reportIsTables() || $('reportOutput').value === originalReport)) {
+        showReport(data);
         setAiNote(true);
       } else {
         // the user already edited the report — don't overwrite their changes
         note.className = 'ai-note ok';
         note.innerHTML = '✨ <strong>AI commentary is ready.</strong> You have edited the report, so it was not replaced automatically. <button type="button" class="btn btn-small" id="insertAi" style="margin-left:6px">Replace with AI version</button>';
-        $('insertAi').addEventListener('click', () => { $('reportOutput').value = data.report; setAiNote(true); });
+        $('insertAi').addEventListener('click', () => { showReport(data); setAiNote(true); });
       }
     } catch (err) {
       if (run !== commentaryRun) return;
@@ -190,7 +238,7 @@
     try {
       const data = await postJson('/api/ai/report', body);
       const received = performance.now();
-      $('reportOutput').value = data.report;
+      showReport(data);
       $('reportOutputWrap').hidden = false;
       const note = $('reportNote');
       if (type === 'announcement') {
@@ -214,13 +262,31 @@
       $('reportLoading').hidden = true;
     }
   });
-  $('copyReport').addEventListener('click', e => copyText($('reportOutput').value, e.currentTarget));
+  $('reportDoc').addEventListener('input', () => { docEdited = true; });
+  $('copyReport').addEventListener('click', e => {
+    const btn = e.currentTarget;
+    if (!reportIsTables()) return copyText($('reportOutput').value, btn);
+    // Copies as tables (pastes into Word, Google Docs or Excel), with a plain-text fallback
+    const html = `<style>${REPORT_CSS}</style><div class="rp-doc">${$('reportDoc').innerHTML}</div>`;
+    const text = $('reportDoc').innerText;
+    const done = () => { const t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => (btn.textContent = t), 1500); };
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })])
+        .then(done).catch(() => copyText(text, btn));
+    } else copyText(text, btn);
+  });
   $('printReport').addEventListener('click', () => {
     const w = window.open('', '_blank');
     if (!w) return;
-    w.document.write(`<!doctype html><title>Mabayuan Express Report</title><pre style="font:13px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:32px">${escapeHtml($('reportOutput').value)}</pre>`);
+    const body = reportIsTables()
+      ? `<div class="rp-doc">${$('reportDoc').innerHTML.split('src="/assets/').join(`src="${location.origin}/assets/`)}</div>`
+      : `<pre style="font:13px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0">${escapeHtml($('reportOutput').value)}</pre>`;
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Mabayuan Express Report</title><style>${REPORT_CSS}
+      body { margin:28px; background:#fff; } .rp-doc { border:0; padding:0; border-radius:0; }
+      @page { size:A4; margin:16mm; } .rp-table tr { page-break-inside:avoid; } h3 { page-break-after:avoid; }
+      </style></head><body>${body}</body></html>`);
     w.document.close();
     w.focus();
-    w.print();
+    setTimeout(() => w.print(), 300);   // let the seal image load
   });
 })();
