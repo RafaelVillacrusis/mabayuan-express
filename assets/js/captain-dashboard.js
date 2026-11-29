@@ -24,7 +24,7 @@ function setFilter(status) {
 async function loadMe() {
   const res = await fetch('/api/captain/me');
   const me  = await res.json();
-  document.getElementById('captainName').textContent = (me.full_name || 'Captain').split(' ')[0];
+  document.getElementById('captainName').textContent = greetingName(me.full_name, 'Captain');
   const t = document.getElementById('cpToday');
   if (t) t.textContent = new Date().toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 }

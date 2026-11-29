@@ -246,3 +246,16 @@ function formatReleaseWhen(date, time) {
   return time ? `${formatDate(date)}, ${formatTime12(time)}` : formatDate(date);
 }
 const OFFICE_HOURS_LABEL = 'Monday to Friday, 8:00 AM – 4:30 PM';
+
+
+/**
+ * Name for greetings: the first name, but the whole name when the account is a title
+ * such as "Barangay Staff" or "Barangay Captain" (so it doesn't read "Welcome back, Barangay").
+ */
+function greetingName(fullName, fallback) {
+  const name = String(fullName || fallback || '').trim();
+  const parts = name.split(/\s+/);
+  const TITLE_WORDS = /^(barangay|brgy\.?|hon\.?|kapitan|kap\.?|captain|staff|admin|system|it)$/i;
+  if (parts.length > 1 && TITLE_WORDS.test(parts[0])) return name;
+  return parts[0] || name;
+}

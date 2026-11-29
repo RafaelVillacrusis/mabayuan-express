@@ -5,7 +5,7 @@ async function loadMe() {
   const res = await fetch('/api/system-admin/me');
   const me = await res.json();
   currentAdminId = me.user_id;
-  document.getElementById('adminName').textContent = (me.full_name || 'Admin').split(' ')[0];
+  document.getElementById('adminName').textContent = greetingName(me.full_name, 'Admin');
   const t = document.getElementById('saToday');
   if (t) t.textContent = new Date().toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 }

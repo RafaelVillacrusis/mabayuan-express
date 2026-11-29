@@ -34,10 +34,10 @@ body {
   font-family: var(--font);
   background-color: var(--bg);
   background-image:
-    radial-gradient(1200px 700px at -5% -15%, rgba(155, 63, 74, .26), transparent 60%),
-    radial-gradient(1000px 650px at 105% -5%, rgba(222, 160, 110, .24), transparent 58%),
-    radial-gradient(1100px 800px at 50% 115%, rgba(110, 135, 175, .22), transparent 62%),
-    linear-gradient(160deg, #fbf3f1 0%, #f4f0ef 45%, #eef1f5 100%);
+    radial-gradient(1200px 720px at -5% -15%, rgba(122, 38, 50, .42), transparent 60%),
+    radial-gradient(1000px 680px at 105% -5%, rgba(176, 108, 70, .34), transparent 58%),
+    radial-gradient(1100px 820px at 50% 118%, rgba(60, 78, 112, .34), transparent 62%),
+    linear-gradient(160deg, #eadedc 0%, #e4dedd 45%, #dde1e8 100%);
   background-attachment: fixed;
   color: var(--text);
   font-size: 14.5px;
@@ -290,7 +290,7 @@ label.form-label, span.form-label { color: var(--text-2); font-weight: 600; font
 .site-footer h4, .site-footer h3 { color: #fff; }
 
 /* ── Sign-in pages: light canvas, flat card ────────────────────────── */
-body:has(.auth-bg), body:has(.auth-card) { background-color: var(--bg) !important; background-image: radial-gradient(900px 600px at 10% 0%, rgba(155,63,74,.16), transparent 60%), radial-gradient(800px 600px at 100% 100%, rgba(120,140,170,.14), transparent 60%), linear-gradient(180deg,#faf7f6,#f1efee) !important; background-attachment: fixed !important; font-family: var(--font) !important; }
+body:has(.auth-bg), body:has(.auth-card) { background-color: var(--bg) !important; background-image: radial-gradient(900px 600px at 10% 0%, rgba(122,38,50,.40), transparent 60%), radial-gradient(800px 600px at 100% 100%, rgba(60,78,112,.32), transparent 60%), linear-gradient(180deg,#e9dddb,#dfdfe5) !important; background-attachment: fixed !important; font-family: var(--font) !important; }
 .auth-bg::before, .auth-bg::after { display: none !important; }
 .auth-card { box-shadow: var(--shadow) !important; border: 1px solid var(--border); border-radius: 18px !important; }
 .auth-head { background: var(--primary) !important; }

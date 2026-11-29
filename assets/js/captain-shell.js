@@ -57,7 +57,7 @@
     const initials = (parts[0][0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '');
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     set('rsAvatar', (initials || 'C').toUpperCase());
-    set('rsUserName', parts[0] || name);
+    set('rsUserName', typeof greetingName === 'function' ? greetingName(name) : (parts[0] || name));
     set('rsMenuName', name);
     set('rsMenuEmail', u.email || '');
   }).catch(() => {});
