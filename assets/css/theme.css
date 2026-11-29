@@ -375,3 +375,17 @@ main h2, .section-title, .mx-section-title { font-weight: 800; letter-spacing: -
 
 /* ═══ Clean: no sub-text under titles ═════════════════════════════════ */
 h1 + p:not(#rgStepText), h1 + .hp-lead, #reqSubtitle, .st-req-title + p { display: none !important; }
+
+/* Titles on dark maroon banners: solid white, no gradient (otherwise they disappear) */
+.rd-hero h1, .rd-hero h1 span, .rd-hero h2,
+.report-hero h1, .report-hero h1 span, .report-hero h2,
+.rg-aside h1, .rg-aside h2,
+.details-head h1, .details-head h2, .details-head h3,
+.topbar h1, .topbar h2, .admin-topbar h1, .admin-topbar h2,
+[style*="#b03040"] h1, [style*="#b03040"] h2, [style*="#b03040"] h3,
+[style*="#8b1a22"] h1, [style*="#8b1a22"] h2, [style*="#8b1a22"] h3 {
+  background: none !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+.rd-hero h1::after, .report-hero h1::after { background: rgba(255,255,255,.75); }
