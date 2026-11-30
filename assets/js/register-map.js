@@ -129,7 +129,7 @@
     if (map) {
       if (!marker) {
         marker = L.marker([lat, lng], { draggable: true, keyboard: true, title: 'Your house' }).addTo(map);
-        marker.on('dragend', () => { const p = marker.getLatLng(); setPin(p.lat, p.lng, false); });
+        marker.on('dragend', () => { const p = marker.getLatLng(); setPin(p.lat, p.lng, false); fillFromPin(p.lat, p.lng); });
       } else marker.setLatLng([lat, lng]);
       if (pan) map.setView([lat, lng], Math.max(map.getZoom(), 17));
     }
@@ -145,22 +145,67 @@
     area = L.polygon(ring.map(([x, y]) => [y, x]), { color: '#8b1a22', weight: 2, fillColor: '#b03040', fillOpacity: 0.12 }).addTo(map);
     area.bindTooltip('Barangay Mabayuan (approximate)', { sticky: true });
     map.fitBounds(area.getBounds(), { padding: [16, 16] });
-    map.on('click', e => setPin(e.latlng.lat, e.latlng.lng, false));
+    map.on('click', e => { setPin(e.latlng.lat, e.latlng.lng, false); fillFromPin(e.latlng.lat, e.latlng.lng); });
     const p = pin();
     if (p) setPin(p.lat, p.lng, true);
   }
 
   // ── Street lookup (OpenStreetMap Nominatim; at most one request per second) ──
-  async function nominatim(q) {
+  let queue = Promise.resolve();
+  function nominatim(q) {
+    return nominatimGet('search', { format: 'jsonv2', limit: '1', countrycodes: 'ph', viewbox: SEARCH_BOX, bounded: '1', q }).then(r => (r && r[0]) || null);
+  }
+  function nominatimGet(endpoint, params) {
+    const run = queue.then(() => nominatimFetch(endpoint, params));
+    queue = run.catch(() => {});
+    return run;
+  }
+  async function nominatimFetch(endpoint, params) {
     const wait = 1100 - (Date.now() - lastLookupAt);
     if (wait > 0) await new Promise(r => setTimeout(r, wait));
     lastLookupAt = Date.now();
-    const url = 'https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ format: 'jsonv2', limit: '1', countrycodes: 'ph', viewbox: SEARCH_BOX, bounded: '1', q });
+    const url = `https://nominatim.openstreetmap.org/${endpoint}?` + new URLSearchParams(params);
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 6000);   // a slow lookup must not hold up the form
     const res = await fetch(url, { headers: { 'Accept-Language': 'en' }, signal: ctl.signal }).finally(() => clearTimeout(timer));
     if (!res.ok) throw new Error('lookup failed');
-    return (await res.json())[0] || null;
+    return res.json();
+  }
+
+  // ── Pin → address: fill the boxes from the spot the resident pinned ──────
+  let reverseTimer = null, reverseSeq = 0;
+  function fillFromPin(lat, lng) {
+    clearTimeout(reverseTimer);
+    if (!inside(lat, lng)) return;
+    const seq = ++reverseSeq;
+    status('info', 'Getting the address of your pin\u2026');
+    reverseTimer = setTimeout(async () => {
+      let a = null;
+      try { a = ((await nominatimGet('reverse', { format: 'jsonv2', lat: String(lat), lon: String(lng), zoom: '18', addressdetails: '1' })) || {}).address || null; }
+      catch { /* lookup unavailable: they type the address */ }
+      if (seq !== reverseSeq) return;   // the pin moved again
+      const road = a && clean(a.road || a.pedestrian || a.footway || a.residential || '');
+      const area = a && clean(a.neighbourhood || a.hamlet || a.residential || '');
+      if (road && !/mabayuan|olongapo/i.test(road)) {
+        streetEl.value = road;
+        checkedStreet = streetKey(road);
+        streetPoint = { lat, lng };
+      }
+      if (a && a.house_number && !clean(houseEl.value)) houseEl.value = clean(a.house_number);
+      if (area && area !== road && !clean(purokEl.value) && !/mabayuan|olongapo/i.test(area) && !otherBarangayIn(area)) purokEl.value = area;
+      compose();
+      refreshStatus();
+      if (road) note(`Filled in from your pin: ${road}. Check it, and add your house no.${clean(houseEl.value) ? '' : ' (required)'}.`);
+      else note('The map has no street name for this spot. Please type your street.');
+      const banner = $('errorBanner');
+      if (banner && current() && !window.mxAddress.problem()) banner.style.display = 'none';
+    }, 500);
+  }
+  function note(text) {
+    const el = $('addrNote');
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = !text;
   }
   function check() {
     const street = clean(streetEl.value), key = streetKey(street);
@@ -203,7 +248,63 @@
     typingTimer = setTimeout(check, 1200);
   });
   streetEl.addEventListener('change', check);
-  streetEl.addEventListener('blur', check);
+  streetEl.addEventListener('blur', () => setTimeout(() => { closeSuggest(); check(); }, 150));
+  [houseEl, purokEl].forEach(el => el.addEventListener('input', () => note('')));
+  streetEl.addEventListener('input', () => note(''));
+
+  // ── Street dropdown: known Mabayuan streets, filtered as you type ──────
+  let streetNames = [], active = -1;
+  const box = $('addrSuggest');
+  function closeSuggest() { if (box) { box.hidden = true; streetEl.setAttribute('aria-expanded', 'false'); } active = -1; }
+  function openSuggest() {
+    if (!box) return;
+    const q = clean(streetEl.value).toLowerCase();
+    const words = q.split(' ').filter(Boolean);
+    const hits = streetNames
+      .filter(n => words.every(w => n.toLowerCase().includes(w)))
+      .sort((a, b) => (a.toLowerCase().startsWith(q) ? 0 : 1) - (b.toLowerCase().startsWith(q) ? 0 : 1) || a.localeCompare(b));
+    active = -1;
+    if (!hits.length) {
+      box.innerHTML = q ? '<li class="rg-suggest-empty">Not in the list \u2014 you can still type your street.</li>' : '';
+      box.hidden = !q;
+    } else {
+      const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const mark = n => { let out = esc(n); words.forEach(w => { out = out.replace(new RegExp('(' + esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); }); return out; };
+      box.innerHTML = hits.map((n, i) => `<li role="option" id="addrOpt${i}" data-value="${esc(n)}">${mark(n)}</li>`).join('');
+      box.hidden = false;
+    }
+    streetEl.setAttribute('aria-expanded', String(!box.hidden));
+  }
+  function choose(value) {
+    streetEl.value = value;
+    closeSuggest();
+    streetEl.dispatchEvent(new Event('input', { bubbles: true }));
+    closeSuggest();
+    clearTimeout(typingTimer);
+    check();
+  }
+  function move(step) {
+    const items = [...box.querySelectorAll('li[data-value]')];
+    if (!items.length) return;
+    active = (active + step + items.length) % items.length;
+    items.forEach((li, i) => li.classList.toggle('active', i === active));
+    items[active].scrollIntoView({ block: 'nearest' });
+    streetEl.setAttribute('aria-activedescendant', items[active].id);
+  }
+  if (box) {
+    streetEl.addEventListener('input', openSuggest);
+    streetEl.addEventListener('focus', openSuggest);
+    streetEl.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (box.hidden) openSuggest(); move(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Enter' && !box.hidden && active >= 0) { e.preventDefault(); e.stopPropagation(); choose(box.querySelectorAll('li[data-value]')[active].dataset.value); }
+      else if (e.key === 'Escape') closeSuggest();
+    });
+    box.addEventListener('mousedown', e => {
+      const li = e.target.closest('li[data-value]');
+      if (li) { e.preventDefault(); choose(li.dataset.value); }
+    });
+  }
 
   // ── Used by the registration form ──────────────────────────────────────
   window.mxAddress = {
@@ -222,8 +323,7 @@
     ring = g.geometry.coordinates[0];
     if (streets) {
       outsideKeys = new Set(streets.outside_keys || []);
-      const list = $('addrStreets');
-      if (list) list.innerHTML = (streets.inside || []).map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+      streetNames = (streets.inside || []).slice().sort((a, b) => a.localeCompare(b));
     }
     if (!$('addrMap').closest('[hidden]')) initMap();
     refreshStatus();

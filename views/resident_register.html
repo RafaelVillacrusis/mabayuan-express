@@ -17,6 +17,14 @@
     .rg-addr-grid .input { width:100%; box-sizing:border-box; }
     .rg-sub { display:block; font-size:12.5px; font-weight:600; color:#5b4648; margin-bottom:5px; }
     #addrBarangay { background:#f6f1f1; color:#5b4648; cursor:default; }
+    .rg-ac { position:relative; }
+    .rg-suggest { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:1000; margin:0; padding:4px; list-style:none; max-height:240px; overflow-y:auto;
+      background:#fff; border:1px solid #e6d9da; border-radius:12px; box-shadow:0 12px 28px -10px rgba(31,27,28,.28); }
+    .rg-suggest li { padding:9px 12px; border-radius:8px; font-size:14px; cursor:pointer; color:#1f1b1c; }
+    .rg-suggest li[data-value]:hover, .rg-suggest li.active { background:#f8eeef; color:#8b1a22; }
+    .rg-suggest li mark { background:none; color:#8b1a22; font-weight:800; }
+    .rg-suggest .rg-suggest-empty { color:#7a7173; font-size:13px; cursor:default; }
+    .rg-addr-note { margin-top:8px; padding:8px 12px; border-radius:10px; font-size:13px; background:#eef6ff; border:1px solid #c9defa; color:#1e3a5f; }
     .rg-map { height:300px; margin-top:12px; border:1px solid #eadcdd; border-radius:14px; overflow:hidden; z-index:0; background:#f4efef; }
     .rg-map.is-out { border-color:#dc2626; }
     .rg-map .leaflet-control-attribution { font-size:10px; }
@@ -409,8 +417,11 @@
                     </div>
                     <div>
                       <label class="rg-sub" for="addrStreet">Street <span class="rg-req">*</span></label>
-                      <input class="input" id="addrStreet" name="address_street" maxlength="60" list="addrStreets" placeholder="e.g. Otero Street" autocomplete="off">
-                      <datalist id="addrStreets"></datalist>
+                      <div class="rg-ac">
+                        <input class="input" id="addrStreet" name="address_street" maxlength="60" placeholder="Type to search, e.g. Otero" autocomplete="off"
+                          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrSuggest">
+                        <ul class="rg-suggest" id="addrSuggest" role="listbox" aria-label="Streets in Barangay Mabayuan" hidden></ul>
+                      </div>
                     </div>
                     <div>
                       <label class="rg-sub" for="addrPurok">Purok / Sitio / Subdivision</label>
@@ -427,6 +438,7 @@
                   <input type="hidden" name="address_lng" id="addrLng">
                   <div class="rg-map" id="addrMap" role="application" aria-label="Map of Barangay Mabayuan. Tap your house to pin it."></div>
                   <div class="rg-addr-status info" id="addrStatus" role="status" aria-live="polite" hidden></div>
+                  <div class="rg-addr-note" id="addrNote" role="status" aria-live="polite" hidden></div>
                 </div>
               </div>
             </fieldset>
@@ -533,7 +545,7 @@
 
   <script src="/assets/js/common.js?v=11"></script>
   <script src="/vendor/leaflet/leaflet.js"></script>
-  <script src="/assets/js/register-map.js?v=2"></script>
+  <script src="/assets/js/register-map.js?v=3"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
