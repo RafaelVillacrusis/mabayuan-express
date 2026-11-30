@@ -7,7 +7,7 @@ const pool = require('../db');
 const { createAuditLog } = require('../actions/audit.actions');
 const { sendOTP, verifyOTP } = require('../actions/otp.actions');
 const { noCache } = require('../middleware/auth');
-const { isInsideMabayuan, otherBarangayIn } = require('../actions/geo.actions');
+const { isInsideMabayuan, checkAddressParts } = require('../actions/geo.actions');
 
 const router = express.Router();
 
@@ -97,15 +97,14 @@ router.post('/auth/resident/register', (req, res, next) => {
   });
 }, async (req, res) => {
   try {
-    const { first_name, middle_name, last_name, suffix, birth_date, phone_number, address, email, password, confirm_password, valid_id_type, gender, address_lat, address_lng } = req.body;
+    const { first_name, middle_name, last_name, suffix, birth_date, phone_number, address, email, password, confirm_password, valid_id_type, gender, address_lat, address_lng, address_house, address_street, address_purok } = req.body;
     if (!GENDERS.includes(gender)) return redirectWithError(res, '/resident/register', 'Please choose your gender.');
     const validIdFile = req.files?.valid_id?.[0];
     const residencyFile = req.files?.residency_cert?.[0];
     // Address must be in Barangay Mabayuan: no other barangay named, and the map pin inside the boundary
-    if (!address || String(address).trim().length < 5) return redirectWithError(res, '/resident/register', 'Please enter your complete address in Barangay Mabayuan.');
-    if (!/mabayuan/i.test(address)) return redirectWithError(res, '/resident/register', 'Your address must be in Barangay Mabayuan. Include "Mabayuan" in your address.');
-    const otherBgy = otherBarangayIn(address);
-    if (otherBgy) return redirectWithError(res, '/resident/register', `Your address mentions ${otherBgy}. Only residents of Barangay Mabayuan can register.`);
+    // Complete address (house/lot no. + real street), built here; the typed `address` is not trusted
+    const addr = checkAddressParts({ house: address_house, street: address_street, purok: address_purok });
+    if (addr.error) return redirectWithError(res, '/resident/register', addr.error);
     if (!isInsideMabayuan(address_lat, address_lng)) return redirectWithError(res, '/resident/register', 'Your address must be inside Barangay Mabayuan. Please pin your house on the map.');
     if (!VALID_ID_TYPES.includes(valid_id_type)) return redirectWithError(res, '/resident/register', 'Please select the type of valid ID you are uploading.');
     if (!validIdFile) return redirectWithError(res, '/resident/register', 'Valid ID is required.');
@@ -138,7 +137,7 @@ router.post('/auth/resident/register', (req, res, next) => {
     const { rows: result } = await pool.query(
       `INSERT INTO residents (first_name,middle_name,last_name,suffix,email,password_hash,status,birth_date,phone_number,address,valid_id_path,valid_id_type,residency_cert_path,gender,address_lat,address_lng)
        VALUES ($1,$2,$3,$4,$5,$6,'Pending',$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING resident_id`,
-      [first_name, middle_name||null, last_name, suffix||null, email, hash, birth_date||null, phone_number||null, String(address).trim(), validIdPath, valid_id_type, residencyCertPath, gender, Number(address_lat), Number(address_lng)]
+      [first_name, middle_name||null, last_name, suffix||null, email, hash, birth_date||null, phone_number||null, addr.address, validIdPath, valid_id_type, residencyCertPath, gender, Number(address_lat), Number(address_lng)]
     );
     await createAuditLog({ actorRole:'resident', targetType:'resident', targetId:result[0].resident_id, action:'RESIDENT_REGISTERED', description:`Resident registration submitted for ${first_name} ${last_name}.`, metadata:{email, valid_id_type} });
 
