@@ -27,6 +27,7 @@
     .rg-addr-note { margin-top:8px; padding:8px 12px; border-radius:10px; font-size:13px; background:#eef6ff; border:1px solid #c9defa; color:#1e3a5f; }
     .rg-map { height:300px; margin-top:12px; border:1px solid #eadcdd; border-radius:14px; overflow:hidden; z-index:0; background:#f4efef; }
     .rg-map.is-out { border-color:#dc2626; }
+    .rg-map .leaflet-interactive { cursor:crosshair; }
     .rg-map .leaflet-control-attribution { font-size:10px; }
     .rg-addr-status { margin-top:10px; padding:9px 12px; border-radius:10px; font-size:13px; line-height:1.5; border:1px solid; }
     .rg-addr-status.ok { background:#e9f9ee; border-color:#a3d9b1; color:#16653a; }
@@ -545,7 +546,7 @@
 
   <script src="/assets/js/common.js?v=11"></script>
   <script src="/vendor/leaflet/leaflet.js"></script>
-  <script src="/assets/js/register-map.js?v=3"></script>
+  <script src="/assets/js/register-map.js?v=4"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);

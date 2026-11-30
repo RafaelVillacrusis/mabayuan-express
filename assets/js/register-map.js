@@ -23,7 +23,7 @@
     'address', 'home', 'house', 'mabayuan', 'olongapo', 'olongapo city', 'zambales', 'purok', 'sitio', 'barangay', 'brgy', 'philippines', 'xxx']);
   const SUFFIX = /\s+(street|st|avenue|ave|road|rd|drive|dr|extension|ext|highway|hwy|lane|ln|place|pl|boulevard|blvd)\.?$/;
 
-  let ring = null, map = null, marker = null, area = null;
+  let ring = null, map = null, marker = null, area = null, mapFit = null;
   let outsideKeys = new Set();
   let checkedStreet = null;   // street key the last lookup was for
   let streetPoint = null;     // {lat, lng} of the street when found on the map in Mabayuan
@@ -123,13 +123,47 @@
   function current() { const s = houseEl.closest('.rg-step'); return s && !s.hidden; }
 
   // ── Map ────────────────────────────────────────────────────────────────
+  // Nearest point just inside the outline (used to keep the pin in Mabayuan)
+  function clampInside(lat, lng) {
+    if (!ring || pointInRing(lng, lat)) return [lat, lng];
+    const kx = 111320 * Math.cos((lat * Math.PI) / 180), ky = 110540;
+    let best = null, bestD = Infinity;
+    for (let i = 0; i < ring.length - 1; i++) {
+      const ax = (ring[i][0] - lng) * kx, ay = (ring[i][1] - lat) * ky;
+      const bx = (ring[i + 1][0] - lng) * kx, by = (ring[i + 1][1] - lat) * ky;
+      const dx = bx - ax, dy = by - ay;
+      const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+      const px = ax + t * dx, py = ay + t * dy, d = Math.hypot(px, py);
+      if (d < bestD) { bestD = d; best = [lat + py / ky, lng + px / kx]; }
+    }
+    // step a few metres toward the middle so the point is inside, not on the line
+    const c = ring.slice(0, -1).reduce((s, [x, y]) => [s[0] + y, s[1] + x], [0, 0]).map(v => v / (ring.length - 1));
+    for (let f = 0.002; f <= 0.2; f *= 2) {
+      const p = [best[0] + (c[0] - best[0]) * f, best[1] + (c[1] - best[1]) * f];
+      if (pointInRing(p[1], p[0])) return p;
+    }
+    return c;
+  }
+  let lockMsgTimer = null;
+  function lockMessage() {
+    note('The pin can only be placed inside Barangay Mabayuan (the shaded area).');
+    clearTimeout(lockMsgTimer);
+    lockMsgTimer = setTimeout(() => { const el = $('addrNote'); if (el && /only be placed/.test(el.textContent)) note(''); }, 4000);
+  }
+
   function setPin(lat, lng, pan) {
+    [lat, lng] = clampInside(lat, lng);   // the pin never leaves Mabayuan
     latEl.value = lat.toFixed(6);
     lngEl.value = lng.toFixed(6);
     if (map) {
       if (!marker) {
         marker = L.marker([lat, lng], { draggable: true, keyboard: true, title: 'Your house' }).addTo(map);
-        marker.on('dragend', () => { const p = marker.getLatLng(); setPin(p.lat, p.lng, false); fillFromPin(p.lat, p.lng); });
+        // while dragging, the pin slides along the border instead of leaving Mabayuan
+        marker.on('drag', () => {
+          const p = marker.getLatLng();
+          if (!pointInRing(p.lng, p.lat)) { marker.setLatLng(clampInside(p.lat, p.lng)); lockMessage(); }
+        });
+        marker.on('dragend', () => { const p = marker.getLatLng(); setPin(p.lat, p.lng, false); const q = pin(); fillFromPin(q.lat, q.lng); });
       } else marker.setLatLng([lat, lng]);
       if (pan) map.setView([lat, lng], Math.max(map.getZoom(), 17));
     }
@@ -140,12 +174,27 @@
   }
   function initMap() {
     if (map || typeof L === 'undefined' || !ring) return;
-    map = L.map('addrMap', { scrollWheelZoom: false }).setView(CENTER, 15);
+    const latlngs = ring.map(([x, y]) => [y, x]);
+    const bounds = L.latLngBounds(latlngs);
+    // Locked to Mabayuan: centred on it, can't pan away or zoom out past it
+    map = L.map('addrMap', { scrollWheelZoom: false, maxBounds: bounds.pad(0.35), maxBoundsViscosity: 1.0 }).setView(CENTER, 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
-    area = L.polygon(ring.map(([x, y]) => [y, x]), { color: '#8b1a22', weight: 2, fillColor: '#b03040', fillOpacity: 0.12 }).addTo(map);
+    // grey out everything outside the barangay
+    L.polygon([[[90, -180], [90, 180], [-90, 180], [-90, -180]], latlngs], { stroke: false, fillColor: '#1f1b1c', fillOpacity: 0.38, interactive: false }).addTo(map);
+    area = L.polygon(latlngs, { color: '#8b1a22', weight: 3, fillColor: '#b03040', fillOpacity: 0.06 }).addTo(map);
     area.bindTooltip('Barangay Mabayuan (approximate)', { sticky: true });
-    map.fitBounds(area.getBounds(), { padding: [16, 16] });
-    map.on('click', e => { setPin(e.latlng.lat, e.latlng.lng, false); fillFromPin(e.latlng.lat, e.latlng.lng); });
+    const fit = () => {
+      map.fitBounds(bounds, { padding: [12, 12] });
+      map.setMinZoom(map.getBoundsZoom(bounds, false, L.point(24, 24)));
+    };
+    fit();
+    map.on('resize', () => map.setMinZoom(map.getBoundsZoom(bounds, false, L.point(24, 24))));
+    map.on('click', e => {
+      if (!pointInRing(e.latlng.lng, e.latlng.lat)) return lockMessage();
+      setPin(e.latlng.lat, e.latlng.lng, false);
+      fillFromPin(e.latlng.lat, e.latlng.lng);
+    });
+    mapFit = fit;
     const p = pin();
     if (p) setPin(p.lat, p.lng, true);
   }
@@ -232,7 +281,7 @@
       const p = pin();
       if (point && (!p || metres(p, point) > NEAR_STREET_M)) setPin(point.lat, point.lng, true);
       else if (p) setPin(p.lat, p.lng, false);
-      else if (map && area) map.fitBounds(area.getBounds(), { padding: [16, 16] });
+      else if (mapFit) mapFit();
       refreshStatus();
     })().finally(() => { if (lookup && lookup.key === key) lookup = null; refreshStatus(); });
     lookup = run; lookup.key = key;
@@ -308,7 +357,7 @@
 
   // ── Used by the registration form ──────────────────────────────────────
   window.mxAddress = {
-    shown() { initMap(); if (map) setTimeout(() => map.invalidateSize(), 50); },
+    shown() { initMap(); if (map) setTimeout(() => { map.invalidateSize(); const p = pin(); if (p) map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16)); else if (mapFit) mapFit(); }, 50); },
     needsCheck() { const tp = textProblem(); return !tp && checkedStreet !== streetKey(streetEl.value); },
     check,
     problem() { const tp = textProblem(); return tp ? tp[0] : pinProblem(); },
