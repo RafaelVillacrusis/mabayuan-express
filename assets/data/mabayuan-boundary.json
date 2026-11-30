@@ -1,0 +1,39 @@
+{
+ "type": "Feature",
+ "properties": {
+  "name": "Barangay Mabayuan, Olongapo City",
+  "psgc": "0331400013",
+  "source": "PSA/NAMRIA barangay boundaries (2023) via github.com/faeldon/philippines-json-maps; simplified, approximate"
+ },
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     120.288736,
+     14.851298
+    ],
+    [
+     120.278605,
+     14.85576
+    ],
+    [
+     120.275526,
+     14.848188
+    ],
+    [
+     120.281609,
+     14.839665
+    ],
+    [
+     120.28606,
+     14.846143
+    ],
+    [
+     120.288736,
+     14.851298
+    ]
+   ]
+  ]
+ }
+}

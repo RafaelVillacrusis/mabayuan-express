@@ -42,6 +42,8 @@ app.use('/assets', express.static(path.join(__dirname, 'assets')));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 // Renders the filled Word document in the browser for printing (staff/captain print page)
 app.use('/vendor/docx-preview', express.static(path.join(__dirname, 'node_modules/docx-preview/dist')));
+// Map on the registration page (address must be inside Barangay Mabayuan)
+app.use('/vendor/leaflet', express.static(path.join(__dirname, 'node_modules/leaflet/dist')));
 app.use('/vendor/jszip', express.static(path.join(__dirname, 'node_modules/jszip/dist')));
 
 app.use(authRoutes);

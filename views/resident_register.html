@@ -11,7 +11,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Create an Account — Mabayuan Express</title>
   <link rel="stylesheet" href="/assets/css/style.css" />
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
   <style>
+    .rg-addr-row { display:flex; gap:8px; }
+    .rg-addr-row .input { flex:1; min-width:0; }
+    .rg-addr-row .btn { white-space:nowrap; flex:0 0 auto; }
+    .rg-map { height:300px; margin-top:12px; border:1px solid #eadcdd; border-radius:14px; overflow:hidden; z-index:0; background:#f4efef; }
+    .rg-map.is-out { border-color:#dc2626; }
+    .rg-map .leaflet-control-attribution { font-size:10px; }
+    .rg-addr-status { margin-top:10px; padding:9px 12px; border-radius:10px; font-size:13px; line-height:1.5; border:1px solid; }
+    .rg-addr-status.ok { background:#e9f9ee; border-color:#a3d9b1; color:#16653a; }
+    .rg-addr-status.bad { background:#fef2f2; border-color:#fecaca; color:#b42318; }
+    .rg-addr-status.info { background:#f6f3f3; border-color:#ece3e4; color:#5b4648; }
+    @media (max-width:600px) { .rg-addr-row { flex-direction:column; } .rg-map { height:240px; } }
     .pw-wrap { position:relative; }
     .pw-wrap input { padding-right:44px; width:100%; box-sizing:border-box; }
     .toggle-pw { position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#64748b;padding:0;font-size:18px;line-height:1; }
@@ -389,8 +401,15 @@
                 </div>
                 <div class="full">
                   <label class="form-label" for="addressField">Address in Barangay Mabayuan <span class="rg-req">*</span></label>
-                  <input class="input" id="addressField" name="address" placeholder="House no., street / purok, Barangay Mabayuan, Olongapo City" autocomplete="street-address">
-                  <div class="rg-hint">Include your house number and street or purok.</div>
+                  <div class="rg-addr-row">
+                    <input class="input" id="addressField" name="address" placeholder="House no., street / purok, Mabayuan, Olongapo City" autocomplete="street-address">
+                    <button type="button" class="btn btn-ghost" id="addrFind">Find on map</button>
+                  </div>
+                  <div class="rg-hint">Include your house number, street or purok, and “Mabayuan”. Then check the pin on the map; tap or drag it to your house.</div>
+                  <input type="hidden" name="address_lat" id="addrLat">
+                  <input type="hidden" name="address_lng" id="addrLng">
+                  <div class="rg-map" id="addrMap" role="application" aria-label="Map of Barangay Mabayuan. Tap your house to pin it."></div>
+                  <div class="rg-addr-status info" id="addrStatus" role="status" aria-live="polite" hidden></div>
                 </div>
               </div>
             </fieldset>
@@ -496,6 +515,8 @@
   </div>
 
   <script src="/assets/js/common.js?v=11"></script>
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/assets/js/register-map.js?v=1"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -506,7 +527,7 @@
     const MAX_FILE = 5 * 1024 * 1024;
     const OK_TYPES = /^(image\/(jpeg|png|gif|webp)|application\/pdf)$/;
     const SAVE_KEY = 'mx_register_draft';
-    const SAVED_FIELDS = ['first_name', 'middle_name', 'last_name', 'suffix', 'birth_date', 'gender', 'email', 'phone_number', 'address', 'valid_id_type'];
+    const SAVED_FIELDS = ['first_name', 'middle_name', 'last_name', 'suffix', 'birth_date', 'gender', 'email', 'phone_number', 'address', 'address_lat', 'address_lng', 'valid_id_type'];
     let current = 1;
     let maxReached = 1;
 
@@ -570,7 +591,8 @@
         const email = $('emailField'), phone = $('phoneField'), addr = $('addressField');
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) return fail('Please enter a valid email address (e.g. juan@gmail.com).', email);
         if (!/^9\d{9}$/.test(phone.value)) { phPhoneValidate(phone); return fail('Please enter your mobile number: 10 digits starting with 9 (e.g. 9171234567).', phone); }
-        if (addr.value.trim().length < 5) return fail('Please enter your complete address in Barangay Mabayuan.', addr);
+        const addrProblem = window.mxAddress ? window.mxAddress.problem() : (addr.value.trim().length < 5 ? 'Please enter your complete address in Barangay Mabayuan.' : '');
+        if (addrProblem) return fail(addrProblem, addr);
       }
       if (n === 3) {
         if (!$('validIdType').value) return fail('Please select the type of valid ID you are uploading.', $('validIdType'));
@@ -606,6 +628,7 @@
       $('nextBtn').hidden = n === 4;
       $('submitBtn').hidden = n !== 4;
       if (n === 4) buildReview();
+      if (n === 2 && window.mxAddress) window.mxAddress.shown();
       if (focus) {
         const card = document.querySelector('.rg-card');
         if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -613,7 +636,14 @@
         if (first && window.innerWidth > 600) first.focus({ preventScroll: true });
       }
     }
-    function next() { if (validateStep(current)) showStep(current + 1); }
+    async function next() {
+      // the address lookup runs on the map first, so the check uses its result
+      if (current === 2 && window.mxAddress && window.mxAddress.needsCheck()) {
+        $('nextBtn').disabled = true;
+        try { await window.mxAddress.check(); } finally { $('nextBtn').disabled = false; }
+      }
+      if (validateStep(current)) showStep(current + 1);
+    }
     $('nextBtn').addEventListener('click', next);
     $('backBtn').addEventListener('click', () => { clearErrors(); showStep(Math.max(1, current - 1)); });
     document.querySelectorAll('#rgSteps button').forEach(b => b.addEventListener('click', () => {
@@ -740,9 +770,11 @@
       try {
         const saved = JSON.parse(sessionStorage.getItem(SAVE_KEY) || 'null');
         if (saved) SAVED_FIELDS.forEach(n => { if (saved[n] != null && form.elements[n]) form.elements[n].value = saved[n]; });
+        if (saved && window.mxAddress) window.mxAddress.restored();
       } catch {}
       const e = error.toLowerCase();
       startStep = /18 years|birth/.test(e) ? 1
+        : /address|mabayuan|map/.test(e) ? 2
         : /email/.test(e) ? 2
         : /id|certificate|upload|file|5mb/.test(e) ? 3
         : /password/.test(e) ? 4 : 1;
