@@ -184,15 +184,52 @@
     allBox.addEventListener('change', () => { rfChecks(id).forEach(c => { c.checked = allBox.checked; }); rfCounts(); });
     wrap.addEventListener('change', e => { if (!e.target.dataset.all) { allBox.checked = rfChecks(id).every(c => c.checked); rfCounts(); } });
   }
+  const SECTION_PRESETS = { documents: 'Requests per document only', status: 'Requests by status only', 'documents,status,volume': 'Counts only' };
   function rfCounts() {
-    const n = (id, total) => { const c = rfChecked(id).length; return c === total ? `All ${total}` : `${c} of ${total}`; };
-    $('rfDocCount').textContent = rfChecks('rfDocs').length ? n('rfDocs', rfChecks('rfDocs').length) + ' selected' : '';
-    $('rfStatusCount').textContent = n('rfStatuses', rfChecks('rfStatuses').length) + ' selected';
-    $('rfSectionCount').textContent = n('rfSections', rfChecks('rfSections').length) + ' sections';
-    const now = rfChecked('rfSections').join(',');
+    const set = (btn, text) => { const t = $(btn).querySelector('.rf-btn-text'); t.textContent = text; $(btn).title = text; };
+    const label = c => c.parentElement.textContent.trim();
+    // sections
+    const secAll = rfChecks('rfSections'), secOn = secAll.filter(c => c.checked);
+    const now = secOn.map(c => c.value).join(',');
+    set('rfSectionBtn', secOn.length === secAll.length ? 'Full report (all sections)' : SECTION_PRESETS[now]
+      || (secOn.length === 0 ? 'Nothing selected' : secOn.length === 1 ? label(secOn[0]) : `${secOn.length} sections`));
     document.querySelectorAll('[data-sections]').forEach(b => b.classList.toggle('on',
-      b.dataset.sections === now || (b.dataset.sections === 'all' && rfChecked('rfSections').length === rfChecks('rfSections').length)));
+      b.dataset.sections === now || (b.dataset.sections === 'all' && secOn.length === secAll.length)));
+    // documents and statuses
+    const many = (id, btn, all, one, noun) => {
+      const boxes = rfChecks(id), on = boxes.filter(c => c.checked);
+      if (!boxes.length) return set(btn, all);
+      set(btn, on.length === boxes.length ? all : on.length === 0 ? 'Nothing selected' : on.length === 1 ? label(on[0]) : `${on.length} ${noun}`);
+    };
+    many('rfDocs', 'rfDocBtn', 'All documents', null, 'documents');
+    many('rfStatuses', 'rfStatusBtn', 'All statuses', null, 'statuses');
   }
+  // dropdown open / close
+  function rfClose(except) {
+    document.querySelectorAll('.rf-dd').forEach(dd => {
+      if (dd === except) return;
+      dd.querySelector('.rf-panel').hidden = true;
+      dd.querySelector('.rf-btn').setAttribute('aria-expanded', 'false');
+    });
+  }
+  document.querySelectorAll('.rf-dd').forEach(dd => {
+    const btn = dd.querySelector('.rf-btn'), panel = dd.querySelector('.rf-panel');
+    btn.addEventListener('click', () => {
+      const open = panel.hidden;
+      rfClose(dd);
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) { const first = panel.querySelector('.rf-search, input[type=checkbox]'); if (first) first.focus(); }
+    });
+    panel.querySelector('[data-close]').addEventListener('click', () => { rfClose(); btn.focus(); });
+    dd.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); rfClose(); btn.focus(); } });
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.rf-dd')) rfClose(); });
+  $('rfDocSearch').addEventListener('input', () => {
+    const q = $('rfDocSearch').value.trim().toLowerCase();
+    document.querySelectorAll('#rfDocs .rf-chip:not(.rf-all)').forEach(l => { l.hidden = !!q && !l.textContent.toLowerCase().includes(q); });
+  });
+  $('rfDocSearch').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
   const chip = (value, label) => {
     const l = document.createElement('label');
     l.className = 'rf-chip';
