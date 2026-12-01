@@ -254,6 +254,27 @@ function parseRange(body) {
   return { from, to };
 }
 
+// ── Report filters (request reports): which documents, which statuses, which sections ──
+const REQUEST_STATUSES = ['Pending Approval', 'Approved', 'Ready for Pickup', 'Claimed', 'Declined'];
+const STATUS_LABELS = { 'Pending Approval': "Waiting for Captain's approval", 'Approved': 'Approved, being processed by staff',
+  'Ready for Pickup': 'Ready for pickup', 'Claimed': 'Claimed', 'Declined': 'Declined' };
+const REPORT_SECTIONS = ['overview', 'status', 'figures', 'documents', 'purposes', 'volume', 'registrations', 'commentary'];
+function parseFilters(body) {
+  const list = v => (Array.isArray(v) ? v : []).map(x => String(x).trim()).filter(Boolean);
+  const documents = [...new Set(list(body?.documents).map(s => s.slice(0, 150)))].slice(0, 60);
+  const statuses = list(body?.statuses).filter(s => REQUEST_STATUSES.includes(s));
+  let sections = list(body?.sections).filter(s => REPORT_SECTIONS.includes(s));
+  if (Array.isArray(body?.sections) && !sections.length) {
+    throw Object.assign(new AIError('INVALID_INPUT'), { userMessage: 'Choose at least one thing to include in the report.' });
+  }
+  if (!sections.length) sections = REPORT_SECTIONS.slice();
+  return {
+    documents,                                                         // [] = all documents
+    statuses: statuses.length === REQUEST_STATUSES.length ? [] : statuses,   // [] = all statuses
+    sections,
+  };
+}
+
 // SQL that turns a stored timestamp into a Philippine calendar date, whatever the column type
 const localDateExprCache = {};
 async function localDateExpr(table, column = 'created_at') {
@@ -278,11 +299,13 @@ function longDate(iso) {
 }
 function daysBetween(from, to) { return Math.round((new Date(`${to}T00:00:00Z`) - new Date(`${from}T00:00:00Z`)) / 86400000) + 1; }
 
-async function requestReportFacts({ from, to }) {
+async function requestReportFacts({ from, to }, filters = { documents: [], statuses: [] }) {
   const d = await localDateExpr('requests');
   const rd = await localDateExpr('residents');
   const range = [from, to];
-  const where = `WHERE ${d} BETWEEN $1 AND $2`;
+  let where = `WHERE ${d} BETWEEN $1 AND $2`;
+  if (filters.documents.length) { range.push(filters.documents); where += ` AND document_name = ANY($${range.length}::text[])`; }
+  if (filters.statuses.length) { range.push(filters.statuses); where += ` AND status = ANY($${range.length}::text[])`; }
   const monthly = daysBetween(from, to) > 62;
   const unit = monthly ? 'month' : 'week';
   const fmt = monthly ? 'YYYY-MM' : 'YYYY-MM-DD';
@@ -302,7 +325,7 @@ async function requestReportFacts({ from, to }) {
     pool.query(`SELECT ROUND(AVG(release_date - ${d})::numeric, 1)::float AS avg_days, COUNT(*)::int AS n
                 FROM requests ${where} AND release_date IS NOT NULL`, range),
     pool.query(`SELECT to_char(${d}, 'FMDay') AS day, COUNT(*)::int AS n FROM requests ${where} GROUP BY 1 ORDER BY n DESC LIMIT 1`, range),
-    pool.query(`SELECT status, COUNT(*)::int AS n FROM residents WHERE ${rd} BETWEEN $1 AND $2 GROUP BY status`, range),
+    pool.query(`SELECT status, COUNT(*)::int AS n FROM residents WHERE ${rd} BETWEEN $1 AND $2 GROUP BY status`, [from, to]),
   ]);
 
   const by = Object.fromEntries(status.rows.map(r => [r.status, r.n]));
@@ -314,6 +337,11 @@ async function requestReportFacts({ from, to }) {
   const declined = by['Declined'] || 0;
   const decided = total - pending;
   const regBy = Object.fromEntries(regs.rows.map(r => [r.status, r.n]));
+  // list every chosen (or offered) document, including ones with no requests
+  const names = filters.documents.length ? filters.documents
+    : (await pool.query(`SELECT document_name FROM documents WHERE is_active = true ORDER BY document_name`).catch(() => ({ rows: [] }))).rows.map(r => r.document_name);
+  const listed = new Set(docs.rows.map(r => r.document_name));
+  names.filter(n => !listed.has(n)).forEach(n => docs.rows.push({ document_name: n, n: 0, fees: 0 }));
 
   return {
     from, to, monthly, total,
@@ -328,6 +356,7 @@ async function requestReportFacts({ from, to }) {
     releasedCount: turnaround.rows[0]?.n || 0,
     busiestDay: weekday.rows[0] || null,
     registrations: { total: regs.rows.reduce((s, r) => s + r.n, 0), approved: regBy.Approved || 0, pending: regBy.Pending || 0, declined: regBy.Declined || 0 },
+    filters: { documents: filters.documents, statuses: filters.statuses },
     _where: where, _range: range,
   };
 }
@@ -393,6 +422,8 @@ async function aiCommentary(kind, facts) {
   const brief = kind === 'requests'
     ? {
         period: `${facts.from} to ${facts.to}`,
+        only_these_documents: facts.filters?.documents?.length ? facts.filters.documents : 'all documents',
+        only_these_statuses: facts.filters?.statuses?.length ? facts.filters.statuses : 'all statuses',
         total_requests: facts.total,
         status_counts: facts.status,
         approval_rate_percent: facts.approvalRate == null ? null : Math.round(facts.approvalRate * 1000) / 10,
@@ -437,18 +468,14 @@ const numbered = (items, label) => ({ columns: ['#', label], rows: items.map((s,
 function requestReportDoc(f, c, meta) {
   const s = f.status;
   const row = (label, n) => [label, String(n), pct(n, f.total)];
+  const counts = { 'Pending Approval': s.pending, 'Approved': s.approved, 'Ready for Pickup': s.ready, 'Claimed': s.claimed, 'Declined': s.declined };
+  const shownStatuses = f.filters?.statuses?.length ? f.filters.statuses : REQUEST_STATUSES;
   const blocks = [
-    { heading: 'Overview', text: c.overview },
-    { heading: 'Requests by status', columns: ['Status', 'Requests', 'Share'], align: ['l', 'r', 'r'],
-      rows: [
-        row("Waiting for Captain's approval", s.pending),
-        row('Approved, being processed by staff', s.approved),
-        row('Ready for pickup', s.ready),
-        row('Claimed', s.claimed),
-        row('Declined', s.declined),
-      ],
+    { key: 'overview', heading: 'Overview', text: c.overview },
+    { key: 'status', heading: 'Requests by status', columns: ['Status', 'Requests', 'Share'], align: ['l', 'r', 'r'],
+      rows: shownStatuses.map(st => row(STATUS_LABELS[st], counts[st])),
       total: ['Total requests', String(f.total), '100%'] },
-    { heading: 'Key figures', columns: ['Measure', 'Value'], align: ['l', 'r'],
+    { key: 'figures', heading: 'Key figures', columns: ['Measure', 'Value'], align: ['l', 'r'],
       rows: [
         ['Approval rate (of requests already decided)', f.approvalRate == null ? 'No decisions yet' : (f.approvalRate * 100).toFixed(1) + '%'],
         ['Average days from request to release date', f.avgDaysToRelease == null ? 'No release dates yet' : `${f.avgDaysToRelease} days (${f.releasedCount} request${f.releasedCount === 1 ? '' : 's'})`],
@@ -456,30 +483,37 @@ function requestReportDoc(f, c, meta) {
         ['Total fees of requests (excluding declined)', peso(f.feesActive)],
         ['Fees of documents already claimed', peso(f.feesClaimed)],
       ] },
-    { heading: 'Document demand', columns: ['#', 'Document', 'Requests', 'Share', 'Fees'], align: ['c', 'l', 'r', 'r', 'r'],
+    { key: 'documents', heading: 'Requests per document', columns: ['#', 'Document', 'Requests', 'Share', 'Fees'], align: ['c', 'l', 'r', 'r', 'r'],
       rows: f.documents.map((d, i) => [String(i + 1), d.document_name, String(d.n), pct(d.n, f.total), peso(d.fees)]),
       total: ['', 'Total', String(f.total), '100%', peso(f.documents.reduce((t, d) => t + Number(d.fees || 0), 0))] },
   ];
   if (f.purposes.length) {
-    blocks.push({ heading: 'Top purposes', columns: ['#', 'Purpose', 'Requests'], align: ['c', 'l', 'r'],
+    blocks.push({ key: 'purposes', heading: 'Top purposes', columns: ['#', 'Purpose', 'Requests'], align: ['c', 'l', 'r'],
       rows: f.purposes.map((p, i) => [String(i + 1), p.purpose, String(p.n)]) });
   }
-  blocks.push({ heading: f.monthly ? 'Requests per month' : 'Requests per week',
+  blocks.push({ key: 'volume', heading: f.monthly ? 'Requests per month' : 'Requests per week',
     columns: [f.monthly ? 'Month' : 'Week of', 'Requests'], align: ['l', 'r'],
     rows: f.volume.map(v => [
       f.monthly ? new Date(`${v.period}-01T00:00:00Z`).toLocaleDateString('en-PH', { timeZone: 'UTC', month: 'long', year: 'numeric' }) : longDate(v.period),
       String(v.n)]),
     total: ['Total', String(f.volume.reduce((t, v) => t + v.n, 0))] });
-  blocks.push({ heading: 'New resident registrations', columns: ['Status', 'Registrations'], align: ['l', 'r'],
+  blocks.push({ key: 'registrations', heading: 'New resident registrations', columns: ['Status', 'Registrations'], align: ['l', 'r'],
     rows: [['Approved', String(f.registrations.approved)], ['Pending verification', String(f.registrations.pending)], ['Declined', String(f.registrations.declined)]],
     total: ['Total', String(f.registrations.total)] });
-  if (c.observations.length) blocks.push({ heading: 'Observations', ...numbered(c.observations, 'Observation') });
-  if (c.recommendations.length) blocks.push({ heading: 'Recommendations', ...numbered(c.recommendations, 'Recommendation') });
+  if (c.observations.length) blocks.push({ key: 'commentary', heading: 'Observations', ...numbered(c.observations, 'Observation') });
+  if (c.recommendations.length) blocks.push({ key: 'commentary', heading: 'Recommendations', ...numbered(c.recommendations, 'Recommendation') });
+  const sections = meta.sections || REPORT_SECTIONS;
+  const shown = blocks.filter(b => sections.includes(b.key));
+  const onlyDocs = sections.length === 1 && sections[0] === 'documents';
+  const usesAi = meta.aiUsed && (sections.includes('overview') || sections.includes('commentary'));
+  const metaRows = reportMeta(f, meta);
+  if (f.filters?.statuses?.length) metaRows.splice(2, 0, ['Statuses included', f.filters.statuses.map(st => STATUS_LABELS[st]).join(', ')]);
+  if (f.filters?.documents?.length) metaRows.splice(2, 0, ['Documents included', f.filters.documents.join(', ')]);
   return {
-    title: 'Summary of Document Requests',
-    meta: reportMeta(f, meta),
-    blocks,
-    note: meta.aiUsed
+    title: onlyDocs ? 'Number of Requests per Document' : 'Summary of Document Requests',
+    meta: metaRows,
+    blocks: shown.map(({ key, ...b }) => b),
+    note: usesAi
       ? 'All figures are calculated directly from Mabayuan Express records. The overview, observations and recommendations were drafted by AI. Review them before use.'
       : 'All figures are calculated directly from Mabayuan Express records.',
   };
@@ -538,6 +572,19 @@ function textTable(columns, rows, align = [], hasTotal = false) {
 }
 
 
+// Choices for the report filters: every document type (current ones and ones that appear in old requests)
+router.get('/api/ai/report/options', apiRole('staff', 'captain'), async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT name FROM (SELECT document_name AS name FROM documents UNION SELECT DISTINCT document_name FROM requests) x
+       WHERE name IS NOT NULL AND TRIM(name) <> '' ORDER BY name`);
+    res.json({ ok: true, documents: rows.map(r => r.name), statuses: REQUEST_STATUSES.map(s => ({ value: s, label: STATUS_LABELS[s] })) });
+  } catch (err) {
+    console.error('[AI] report options failed:', err.message);
+    res.status(500).json({ ok: false, message: 'Could not load the document list.' });
+  }
+});
+
 router.post('/api/ai/report', apiRole('staff', 'captain'), staffThrottle, async (req, res) => {
   const type = req.body?.type;
   const preparedBy = `${req.session.user.full_name || 'Barangay personnel'} (${req.session.user.role === 'captain' ? 'Barangay Captain' : 'Barangay Staff'})`;
@@ -546,11 +593,13 @@ router.post('/api/ai/report', apiRole('staff', 'captain'), staffThrottle, async 
     // ── Data reports: exact figures + optional AI commentary ──
     if (type === 'requests' || type === 'inquiries') {
       const range = parseRange(req.body);
-      const facts = type === 'requests' ? await requestReportFacts(range) : await inquiryReportFacts(range);
+      const filters = type === 'requests' ? parseFilters(req.body) : null;
+      const facts = type === 'requests' ? await requestReportFacts(range, filters) : await inquiryReportFacts(range);
       if (!facts.total) {
+        const filtered = filters && (filters.documents.length || filters.statuses.length);
         throw Object.assign(new AIError('INVALID_INPUT'), {
           userMessage: type === 'requests'
-            ? `There are no document requests from ${longDate(range.from)} to ${longDate(range.to)}. Try a wider date range.`
+            ? `There are no document requests${filtered ? ' matching your filters' : ''} from ${longDate(range.from)} to ${longDate(range.to)}. Try a wider date range${filtered ? ' or other filters' : ''}.`
             : `No resident inquiries were recorded from ${longDate(range.from)} to ${longDate(range.to)}. Try a wider date range.`,
         });
       }
@@ -561,19 +610,27 @@ router.post('/api/ai/report', apiRole('staff', 'captain'), staffThrottle, async 
       }
 
       // Show the exact report right away; AI commentary is fetched separately (see /api/ai/report/commentary)
-      const meta = { preparedBy, generatedAt };
+      const sections = filters ? filters.sections : null;
+      const meta = { preparedBy, generatedAt, sections };
       const factsKey = crypto.createHash('md5').update(JSON.stringify({ type, ...facts, _where: undefined, _range: undefined })).digest('hex');
-      const cachedCommentary = cacheGet(`report-ai:${factsKey}`);
-      cacheSet(`report-facts:${factsKey}`, { type, facts, meta }, 30 * 60 * 1000);
+      const docKey = crypto.createHash('md5').update(factsKey + JSON.stringify(sections)).digest('hex');
+      // AI commentary is only needed when the overview or observations are part of the report
+      const needsAi = !sections || sections.includes('overview') || sections.includes('commentary');
+      const cachedCommentary = needsAi ? cacheGet(`report-ai:${factsKey}`) : null;
+      cacheSet(`report-facts:${docKey}`, { type, facts, meta, factsKey }, 30 * 60 * 1000);
       const buildDoc = type === 'requests' ? requestReportDoc : inquiryReportDoc;
       const doc = buildDoc(facts, cachedCommentary || (type === 'requests' ? basicRequestCommentary(facts) : basicInquiryCommentary(facts)), { ...meta, aiUsed: !!cachedCommentary });
       const report = reportText(doc);
+      const filterNote = filters && (filters.documents.length || filters.statuses.length || sections.length < REPORT_SECTIONS.length)
+        ? ` Filters: ${filters.documents.length ? filters.documents.length + ' document type(s)' : 'all documents'}, ${filters.statuses.length ? filters.statuses.join('/') : 'all statuses'}, sections: ${sections.join(', ')}.` : '';
 
       await createAuditLog({
         actorUserId: req.session.user.user_id, actorRole: req.session.user.role, targetType: 'ai_report',
-        action: 'AI_REPORT_GENERATED', description: `Generated a ${type} report for ${range.from} to ${range.to}.`, metadata: { type },
+        action: 'AI_REPORT_GENERATED', description: `Generated a ${type} report for ${range.from} to ${range.to}.${filterNote}`,
+        metadata: { type, documents: filters?.documents, statuses: filters?.statuses, sections },
       }).catch(() => {});
-      return res.json({ ok: true, report, doc, ai_used: !!cachedCommentary, commentary_key: cachedCommentary ? null : factsKey });
+      return res.json({ ok: true, report, doc, ai_used: !!cachedCommentary, no_commentary: !needsAi,
+        commentary_key: cachedCommentary || !needsAi ? null : docKey });
     }
 
     // ── Announcement draft: AI writes it, staff review and edit ──
@@ -623,13 +680,14 @@ router.post('/api/ai/report/commentary', apiRole('staff', 'captain'), async (req
   const saved = /^[a-f0-9]{32}$/.test(key) ? cacheGet(`report-facts:${key}`) : null;
   if (!saved) return res.status(404).json({ ok: false, code: 'EXPIRED', message: 'This report has expired. Please generate it again.' });
   const { type, facts, meta } = saved;
+  const aiKey = saved.factsKey || key;
   const buildDoc = type === 'requests' ? requestReportDoc : inquiryReportDoc;
-  let commentary = cacheGet(`report-ai:${key}`);
+  let commentary = cacheGet(`report-ai:${aiKey}`);
   try {
     if (!commentary) {
       const out = await aiCommentary(type, facts);
       commentary = out.commentary;
-      cacheSet(`report-ai:${key}`, commentary, 30 * 60 * 1000);
+      cacheSet(`report-ai:${aiKey}`, commentary, 30 * 60 * 1000);
       await logUsage({ feature: 'report', status: 'success', latencyMs: out.result.latencyMs, attempts: out.result.attempts });
     }
     const doc = buildDoc(facts, commentary, { ...meta, aiUsed: true });

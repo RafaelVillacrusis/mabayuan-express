@@ -171,8 +171,61 @@
   ['dateFrom', 'dateTo'].forEach(id => $(id).addEventListener('change', () =>
     document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('on'))));
 
+  // ── Request report filters: sections, documents, statuses ────────────────
+  const rfChecks = id => [...document.querySelectorAll(`#${id} input[type=checkbox]:not([data-all])`)];
+  const rfChecked = id => rfChecks(id).filter(c => c.checked).map(c => c.value);
+  function rfAllBox(id, label) {
+    const wrap = $(id);
+    const all = document.createElement('label');
+    all.className = 'rf-chip rf-all';
+    all.innerHTML = `<input type="checkbox" data-all checked>${label}`;
+    wrap.prepend(all);
+    const allBox = all.querySelector('input');
+    allBox.addEventListener('change', () => { rfChecks(id).forEach(c => { c.checked = allBox.checked; }); rfCounts(); });
+    wrap.addEventListener('change', e => { if (!e.target.dataset.all) { allBox.checked = rfChecks(id).every(c => c.checked); rfCounts(); } });
+  }
+  function rfCounts() {
+    const n = (id, total) => { const c = rfChecked(id).length; return c === total ? `All ${total}` : `${c} of ${total}`; };
+    $('rfDocCount').textContent = rfChecks('rfDocs').length ? n('rfDocs', rfChecks('rfDocs').length) + ' selected' : '';
+    $('rfStatusCount').textContent = n('rfStatuses', rfChecks('rfStatuses').length) + ' selected';
+    $('rfSectionCount').textContent = n('rfSections', rfChecks('rfSections').length) + ' sections';
+    const now = rfChecked('rfSections').join(',');
+    document.querySelectorAll('[data-sections]').forEach(b => b.classList.toggle('on',
+      b.dataset.sections === now || (b.dataset.sections === 'all' && rfChecked('rfSections').length === rfChecks('rfSections').length)));
+  }
+  const chip = (value, label) => {
+    const l = document.createElement('label');
+    l.className = 'rf-chip';
+    l.innerHTML = '<input type="checkbox" checked>';
+    l.firstChild.value = value;
+    l.append(label);
+    return l;
+  };
+  $('rfSections').addEventListener('change', rfCounts);
+  document.querySelectorAll('[data-sections]').forEach(b => b.addEventListener('click', () => {
+    const want = b.dataset.sections === 'all' ? null : b.dataset.sections.split(',');
+    rfChecks('rfSections').forEach(c => { c.checked = !want || want.includes(c.value); });
+    rfCounts();
+  }));
+  (async () => {
+    try {
+      const res = await fetch('/api/ai/report/options', { headers: { Accept: 'application/json' } });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.message || 'Could not load the document list.');
+      $('rfDocs').innerHTML = '';
+      data.documents.forEach(d => $('rfDocs').append(chip(d, d)));
+      data.statuses.forEach(s => $('rfStatuses').append(chip(s.value, s.label)));
+      rfAllBox('rfDocs', 'All documents');
+      rfAllBox('rfStatuses', 'All statuses');
+    } catch (err) {
+      $('rfDocs').innerHTML = `<span class="rf-loading">${escapeHtml(err.message)} All documents will be included.</span>`;
+    }
+    rfCounts();
+  })();
+
   function syncReportFields() {
     const isAnn = $('reportType').value === 'announcement';
+    document.querySelectorAll('[data-for="requests"]').forEach(el => { el.hidden = $('reportType').value !== 'requests'; });
     document.querySelectorAll('[data-for="range"]').forEach(el => { el.hidden = isAnn; });
     document.querySelectorAll('[data-for="announcement"]').forEach(el => { el.hidden = !isAnn; });
     $('reportBtn').textContent = isAnn ? 'Draft announcement' : 'Generate report';
@@ -227,6 +280,22 @@
       if (!body.date_from || !body.date_to) return showError($('reportError'), 'Please choose a date range.');
       if (body.date_from > body.date_to) return showError($('reportError'), 'The start date must be before the end date.');
       if (body.date_to > isoDate(today)) return showError($('reportError'), 'The end date cannot be in the future.');
+      if (type === 'requests') {
+        body.sections = rfChecked('rfSections');
+        if (!body.sections.length) return showError($('reportError'), 'Choose at least one thing to include in the report.');
+        const docs = rfChecks('rfDocs');
+        if (docs.length) {
+          const picked = rfChecked('rfDocs');
+          if (!picked.length) return showError($('reportError'), 'Choose at least one document.');
+          if (picked.length < docs.length) body.documents = picked;
+        }
+        const statuses = rfChecks('rfStatuses');
+        if (statuses.length) {
+          const picked = rfChecked('rfStatuses');
+          if (!picked.length) return showError($('reportError'), 'Choose at least one request status.');
+          if (picked.length < statuses.length) body.statuses = picked;
+        }
+      }
     }
     showError($('reportError'), '');
     commentaryRun++;
@@ -244,6 +313,9 @@
       if (type === 'announcement') {
         note.className = 'ai-note';
         note.innerHTML = '<strong>AI-generated draft.</strong> Check the details and fill in any [PLACEHOLDERS] before posting it.';
+      } else if (data.no_commentary) {
+        note.className = 'ai-note ok';
+        note.innerHTML = '<strong>Figures are exact:</strong> calculated directly from the records.';
       } else if (data.ai_used) {
         setAiNote(true);
       } else if (data.commentary_key) {

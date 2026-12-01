@@ -15,6 +15,17 @@
     .ai-presets { display:flex; gap:8px; flex-wrap:wrap; }
     .ai-presets button { border:1.5px solid var(--border); background:#fff; color:var(--text); border-radius:999px; padding:7px 14px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
     .ai-presets button:hover, .ai-presets button.on { border-color:var(--primary); color:var(--primary); background:#fdf2f3; }
+    .rf-box { border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:#fcfafa; }
+    .rf-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+    .rf-head .form-label { margin:0; }
+    .rf-count { font-size:12.5px; color:var(--muted); font-weight:600; }
+    .rf-checks { display:flex; flex-wrap:wrap; gap:8px; }
+    .rf-chip { display:inline-flex; align-items:center; gap:7px; border:1.5px solid var(--border); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer; background:#fff; color:var(--text); user-select:none; }
+    .rf-chip input { accent-color:var(--primary); margin:0; width:15px; height:15px; }
+    .rf-chip:has(input:checked) { border-color:var(--primary); background:#fdf2f3; color:var(--primary); }
+    .rf-chip.rf-all { border-style:dashed; }
+    .rf-presets { margin-bottom:10px; }
+    .rf-loading { font-size:13px; color:var(--muted); }
     .ai-note.ok { background:#e9f9ee; border-color:#a3d9b1; color:#16653a; }
     .ai-output { min-height:520px; }
     .ai-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; }
@@ -88,6 +99,33 @@
           </div>
           <div data-for="range"><label class="form-label" for="dateFrom">From</label><input class="input" type="date" id="dateFrom"></div>
           <div data-for="range"><label class="form-label" for="dateTo">To</label><input class="input" type="date" id="dateTo"></div>
+          <div class="full rf-box" data-for="requests">
+            <div class="rf-head"><span class="form-label">Include in the report</span><span class="rf-count" id="rfSectionCount"></span></div>
+            <div class="ai-presets rf-presets" role="group" aria-label="Report presets">
+              <button type="button" data-sections="all">Full report</button>
+              <button type="button" data-sections="documents">Requests per document only</button>
+              <button type="button" data-sections="status">Requests per status only</button>
+              <button type="button" data-sections="documents,status,volume">Counts only (no AI text)</button>
+            </div>
+            <div class="rf-checks" id="rfSections" role="group" aria-label="Sections to include">
+              <label class="rf-chip"><input type="checkbox" value="overview" checked>Overview</label>
+              <label class="rf-chip"><input type="checkbox" value="documents" checked>Requests per document</label>
+              <label class="rf-chip"><input type="checkbox" value="status" checked>Requests by status</label>
+              <label class="rf-chip"><input type="checkbox" value="figures" checked>Key figures</label>
+              <label class="rf-chip"><input type="checkbox" value="purposes" checked>Top purposes</label>
+              <label class="rf-chip"><input type="checkbox" value="volume" checked>Requests per week / month</label>
+              <label class="rf-chip"><input type="checkbox" value="registrations" checked>New resident registrations</label>
+              <label class="rf-chip"><input type="checkbox" value="commentary" checked>Observations &amp; recommendations</label>
+            </div>
+          </div>
+          <div class="full rf-box" data-for="requests">
+            <div class="rf-head"><span class="form-label">Documents</span><span class="rf-count" id="rfDocCount"></span></div>
+            <div class="rf-checks" id="rfDocs" role="group" aria-label="Documents to include"><span class="rf-loading">Loading documents…</span></div>
+          </div>
+          <div class="full rf-box" data-for="requests">
+            <div class="rf-head"><span class="form-label">Request status</span><span class="rf-count" id="rfStatusCount"></span></div>
+            <div class="rf-checks" id="rfStatuses" role="group" aria-label="Statuses to include"></div>
+          </div>
           <div data-for="announcement" hidden>
             <label class="form-label" for="audience">Audience</label>
             <select class="select" id="audience"><option value="residents">Residents</option><option value="staff">Barangay personnel</option><option value="all">Everyone</option></select>
@@ -123,7 +161,7 @@
 
 <nav class="rs-bottom" id="rsBottom" aria-label="Quick navigation"></nav>
 <script src="/assets/js/common.js?v=11"></script>
-<script src="/assets/js/ai-assistant.js?v=6"></script>
+<script src="/assets/js/ai-assistant.js?v=7"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => { navigator.serviceWorker.register("/assets/sw.js"); });
