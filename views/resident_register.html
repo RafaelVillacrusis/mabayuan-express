@@ -157,6 +157,7 @@
     .rg-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 16px; }
     .rg-grid .full { grid-column:1/-1; }
     .rg-req { color:#b42318; }
+    .rg-opt { color:var(--muted,#7a7173); font-weight:500; font-size:12.5px; }
     .rg-opt { color:var(--muted); font-weight:400; font-size:12px; }
     span.form-label { display:block; }
     .rg-gender { display:flex; gap:6px; flex-wrap:wrap; }
@@ -257,7 +258,7 @@
         <p>You must upload a valid government-issued ID during registration. Accepted IDs include: PhilSys ID, Passport, Driver's License, SSS/GSIS ID, Voter's ID, and PRC ID. The ID must be clear, readable, and currently valid.</p>
 
         <h3>4. Proof of Residency &amp; Account Approval</h3>
-        <p>You must upload a Barangay Certificate of Residency issued by Barangay Mabayuan. Your account is subject to approval by barangay staff, who will verify your valid ID and certificate. You will receive an email once your account is approved. You will not be able to log in or submit requests until your account has been reviewed and approved. Approval is not guaranteed and is at the discretion of the barangay.</p>
+        <p>You may upload a Barangay Certificate of Residency issued by Barangay Mabayuan; it is optional but can help staff verify your address. Your account is subject to approval by barangay staff, who will verify your valid ID, your address and, if provided, your certificate. You will receive an email once your account is approved. You will not be able to log in or submit requests until your account has been reviewed and approved. Approval is not guaranteed and is at the discretion of the barangay.</p>
 
         <h3>5. Document Requests</h3>
         <ul>
@@ -315,7 +316,7 @@
           <h3>What you'll need</h3>
           <ul class="rg-need">
             <li><span>🪪</span><div><strong>Valid government ID</strong></div></li>
-            <li><span>📄</span><div><strong>Certificate of Residency</strong></div></li>
+            <li><span>📄</span><div><strong>Certificate of Residency</strong> <small>(optional)</small></div></li>
             <li><span>✉️</span><div><strong>Email address</strong></div></li>
             <li><span>📱</span><div><strong>Mobile number</strong></div></li>
           </ul>
@@ -340,7 +341,7 @@
             <summary>What you'll need</summary>
             <ul>
               <li>A clear photo of a valid government ID</li>
-              <li>Your Barangay Certificate of Residency</li>
+              <li>Your Barangay Certificate of Residency (optional)</li>
               <li>An email you can open · 📱 a PH mobile number</li>
             </ul>
           </details>
@@ -477,7 +478,7 @@
                   </label>
                 </div>
                 <div>
-                  <span class="form-label">Barangay Certificate of Residency <span class="rg-req">*</span></span>
+                  <span class="form-label">Barangay Certificate of Residency <span class="rg-opt">(optional)</span></span>
                   <label class="rg-drop" data-drop>
                     <input class="rg-file" type="file" name="residency_cert" id="residencyFile" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf">
                     <div class="rg-drop-empty"><span class="rg-drop-icon">📄</span><strong>Upload your certificate</strong><span>Tap to choose, or drag a file here</span><small>JPG, PNG or PDF · max 5MB</small></div>
@@ -627,7 +628,7 @@
       if (n === 3) {
         if (!$('validIdType').value) return fail('Please select the type of valid ID you are uploading.', $('validIdType'));
         if (!checkFile($('validIdFile'), 'Valid ID photo')) return false;
-        if (!checkFile($('residencyFile'), 'Barangay Certificate of Residency')) return false;
+        if ($('residencyFile').files[0] && !checkFile($('residencyFile'), 'Barangay Certificate of Residency')) return false;
       }
       if (n === 4) {
         const pw = $('pwField'), cpw = $('cpwField');
@@ -699,7 +700,7 @@
         ['Name', name, 1], ['Birth date', birth, 1], ['Gender', (form.querySelector('input[name="gender"]:checked') || {}).value || '—', 1],
         ['Email', $('emailField').value.trim(), 2], ['Mobile', $('phoneField').value ? '+63 ' + $('phoneField').value : '—', 2],
         ['Address', $('addressField').value.trim(), 2],
-        ['Valid ID', `${$('validIdType').value || '—'} · ${files[0]}`, 3], ['Certificate', files[1], 3],
+        ['Valid ID', `${$('validIdType').value || '—'} · ${files[0]}`, 3], ['Certificate', files[1] === '—' ? 'Not uploaded (optional)' : files[1], 3],
       ];
       $('reviewList').innerHTML = rows.map(([k, v, s]) =>
         `<dt>${k}</dt><dd>${esc(v || '—')}</dd><button type="button" data-edit="${s}">Edit</button>`).join('');

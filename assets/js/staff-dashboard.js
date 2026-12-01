@@ -110,7 +110,7 @@ async function loadPendingResidents() {
 
 function docStatusHtml(row) {
   const id   = row.valid_id_path ? `<div>🪪 ${escapeHtml(row.valid_id_type || 'Valid ID')}</div>` : '<div style="color:#dc2626">No valid ID</div>';
-  const cert = row.residency_cert_path ? '<div>Certificate of Residency</div>' : '<div style="color:#dc2626">No certificate</div>';
+  const cert = row.residency_cert_path ? '<div>Certificate of Residency</div>' : '<div style="color:var(--muted,#7a7173)">No certificate (optional)</div>';
   return `<div style="font-size:12px;line-height:1.6">${id}${cert}</div>`;
 }
 
@@ -120,7 +120,6 @@ const REVIEW_CHECKS = [
   { key: 'idValid', label: 'ID is clear, complete, and not expired', needs: 'id' },
   { key: 'residency', label: 'Certificate is from Barangay Mabayuan and names this applicant', needs: 'cert' },
 ];
-const MISSING_CERT_REASON = 'Missing Barangay Certificate of Residency. Please re-register and upload your certificate.';
 const MISSING_ID_REASON = 'Valid ID was not provided or could not be opened. Please re-register with a clear photo of your valid ID.';
 let reviewState = null;
 
@@ -296,9 +295,10 @@ function showReviewDoc(which) {
     stage.innerHTML = `<div class="rv-empty"><div>${isId ? '🪪' : '📄'}</div>
       <strong>${label} ${lost ? 'file is missing' : 'was not provided'}</strong>
       <p>${lost
-        ? 'The uploaded file was lost during a server update. The resident needs to upload it again.'
+        ? (isId ? 'The uploaded file was lost during a server update. The resident needs to upload it again.'
+                : 'The uploaded file was lost during a server update. The certificate is optional, so check the address instead.')
         : isId ? 'This applicant did not upload a valid ID.'
-               : 'This applicant registered before the certificate was required, so there is nothing to check. You can decline with the reason "Missing Barangay Certificate of Residency" so they can register again with it.'}</p></div>`;
+               : 'The certificate is optional and this applicant did not upload one. Check that their address is a complete address in Barangay Mabayuan.'}</p></div>`;
     return;
   }
   if (info.isPdf) {
@@ -337,8 +337,9 @@ function openReviewModal(residentId) {
   const idInfo = docInfo(r.valid_id_path), certInfo = docInfo(r.residency_cert_path);
   const missing = [];
   if (idInfo.state !== 'ok') missing.push('id');
-  if (certInfo.state !== 'ok') missing.push('cert');
-  reviewState = { resident: r, missing, busy: false, view: { zoom: 1, rotate: 0 } };
+  // The Certificate of Residency is optional: without it, staff check the address instead
+  const noCert = certInfo.state !== 'ok';
+  reviewState = { resident: r, missing, noCert, busy: false, view: { zoom: 1, rotate: 0 } };
 
   const fullName = [r.first_name, r.middle_name, r.last_name, r.suffix].filter(Boolean).join(' ');
   const initials = ((r.first_name || '')[0] || '') + ((r.last_name || '')[0] || '');
@@ -346,14 +347,16 @@ function openReviewModal(residentId) {
   document.getElementById('reviewTitle').textContent = `Review Registration — ${fullName}`;
 
   const docRow = (key, label) => {
-    const ok = !missing.includes(key);
-    return `<button type="button" class="rv-docrow" data-doc="${key}">${key === 'id' ? '🪪' : '📄'} ${label}<span class="rv-st ${ok ? 'ok' : 'bad'}">${ok ? 'Uploaded' : 'Missing'}</span></button>`;
+    const optionalNone = key === 'cert' && noCert;
+    const ok = !missing.includes(key) && !optionalNone;
+    return `<button type="button" class="rv-docrow" data-doc="${key}">${key === 'id' ? '🪪' : '📄'} ${label}<span class="rv-st ${ok ? 'ok' : optionalNone ? '' : 'bad'}">${ok ? 'Uploaded' : optionalNone ? 'Not uploaded (optional)' : 'Missing'}</span></button>`;
   };
   const checks = REVIEW_CHECKS.map(c => {
     const off = missing.includes(c.needs);
-    return `<li><label class="${off ? 'disabled' : ''}"><input type="checkbox" data-check="${c.key}" ${off ? 'disabled' : ''}><span>${c.label}</span></label></li>`;
+    const label = c.key === 'residency' && noCert ? 'Address is a complete Barangay Mabayuan address (no certificate uploaded)' : c.label;
+    return `<li><label class="${off ? 'disabled' : ''}"><input type="checkbox" data-check="${c.key}" ${off ? 'disabled' : ''}><span>${label}</span></label></li>`;
   }).join('');
-  const reason = missing.includes('id') ? MISSING_ID_REASON : MISSING_CERT_REASON;
+  const reason = missing.includes('id') ? MISSING_ID_REASON : '';
 
   document.getElementById('reviewSide').innerHTML = `
     <div class="rv-person"><div class="rv-avatar">${escapeHtml(initials.toUpperCase() || '?')}</div>
@@ -370,12 +373,12 @@ function openReviewModal(residentId) {
     <div class="rv-docs">${docRow('id', 'Valid ID')}${docRow('cert', 'Certificate of Residency')}</div>
     <div class="rv-h">Verification checklist</div>
     <ul class="rv-checks" id="rvChecks">${checks}</ul>
-    ${missing.length ? `<div class="rv-alert"><strong>${missing.includes('id') ? 'Valid ID' : 'Certificate of Residency'} is missing</strong>
+    ${missing.length ? `<div class="rv-alert"><strong>Valid ID is missing</strong>
       This account can't be approved without it. Decline it so the applicant can register again with the required document.
       <br><button type="button" id="rvDeclineMissing">Decline: missing document</button></div>` : ''}`;
 
   document.getElementById('rvTabs').innerHTML = [['id', 'Valid ID'], ['cert', 'Certificate of Residency']].map(([k, l]) =>
-    `<button type="button" class="rv-tab" role="tab" data-doc="${k}">${l}<span class="rv-dot ${missing.includes(k) ? 'bad' : ''}"></span></button>`).join('');
+    `<button type="button" class="rv-tab" role="tab" data-doc="${k}">${l}${k === 'cert' && noCert ? ' (optional)' : ''}<span class="rv-dot ${missing.includes(k) ? 'bad' : ''}"></span></button>`).join('');
   document.querySelectorAll('#rvTabs .rv-tab, .rv-docrow').forEach(b => b.addEventListener('click', () => showReviewDoc(b.dataset.doc)));
   document.querySelectorAll('#rvChecks input').forEach(c => c.addEventListener('change', updateReviewProgress));
   document.getElementById('rvDeclineMissing')?.addEventListener('click', () => { closeReviewModal(); showDeclineModal(residentId, reason); });
@@ -386,7 +389,7 @@ function openReviewModal(residentId) {
   approveBtn.onclick = () => approveResident(residentId);
   document.getElementById('reviewDeclineBtn').onclick = () => { closeReviewModal(); showDeclineModal(residentId, missing.length ? reason : ''); };
 
-  showReviewDoc(missing.includes('id') && !missing.includes('cert') ? 'cert' : 'id');
+  showReviewDoc('id');
   updateReviewProgress();
   document.getElementById('residentReviewModal').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -440,7 +443,6 @@ function showDeclineModal(residentId, presetReason = '') {
               <option value="Incomplete personal information provided.">Incomplete personal information</option>
               <option value="Applicant is not a registered resident of Barangay Mabayuan.">Not a registered resident of Barangay Mabayuan</option>
               <option value="Duplicate account detected.">Duplicate account detected</option>
-              <option value="${MISSING_CERT_REASON}">Missing Barangay Certificate of Residency</option>
               <option value="${MISSING_ID_REASON}">Missing or unreadable valid ID</option>
               <option value="others">Others (custom reason)</option>
             </select>

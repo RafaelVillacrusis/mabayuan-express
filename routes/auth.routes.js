@@ -108,8 +108,7 @@ router.post('/auth/resident/register', (req, res, next) => {
     if (!isInsideMabayuan(address_lat, address_lng)) return redirectWithError(res, '/resident/register', 'Your address must be inside Barangay Mabayuan. Please pin your house on the map.');
     if (!VALID_ID_TYPES.includes(valid_id_type)) return redirectWithError(res, '/resident/register', 'Please select the type of valid ID you are uploading.');
     if (!validIdFile) return redirectWithError(res, '/resident/register', 'Valid ID is required.');
-    if (!residencyFile) return redirectWithError(res, '/resident/register', 'Barangay Certificate of Residency is required.');
-    if (!ALLOWED_UPLOAD_MIME.test(validIdFile.mimetype) || !ALLOWED_UPLOAD_MIME.test(residencyFile.mimetype)) {
+    if (!ALLOWED_UPLOAD_MIME.test(validIdFile.mimetype) || (residencyFile && !ALLOWED_UPLOAD_MIME.test(residencyFile.mimetype))) {
       return redirectWithError(res, '/resident/register', 'Uploads must be an image (JPG, PNG, GIF, WEBP) or PDF.');
     }
     if (password !== confirm_password) return redirectWithError(res, '/resident/register', 'Passwords do not match.');
@@ -131,8 +130,9 @@ router.post('/auth/resident/register', (req, res, next) => {
     // Upload valid ID and Certificate of Residency to Supabase Storage (persists across redeploys)
     const validIdPath = await uploadRegistrationFile(validIdFile, '', email);
     if (!validIdPath) return redirectWithError(res, '/resident/register', 'Failed to upload ID. Please try again.');
-    const residencyCertPath = await uploadRegistrationFile(residencyFile, 'residency-certs', email);
-    if (!residencyCertPath) return redirectWithError(res, '/resident/register', 'Failed to upload Certificate of Residency. Please try again.');
+    // Certificate of Residency is optional
+    const residencyCertPath = residencyFile ? await uploadRegistrationFile(residencyFile, 'residency-certs', email) : null;
+    if (residencyFile && !residencyCertPath) return redirectWithError(res, '/resident/register', 'Failed to upload Certificate of Residency. Please try again.');
 
     const { rows: result } = await pool.query(
       `INSERT INTO residents (first_name,middle_name,last_name,suffix,email,password_hash,status,birth_date,phone_number,address,valid_id_path,valid_id_type,residency_cert_path,gender,address_lat,address_lng)
