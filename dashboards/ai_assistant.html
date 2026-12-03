@@ -15,6 +15,19 @@
     .ai-presets { display:flex; gap:8px; flex-wrap:wrap; }
     .ai-presets button { border:1.5px solid var(--border); background:#fff; color:var(--text); border-radius:999px; padding:7px 14px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
     .ai-presets button:hover, .ai-presets button.on { border-color:var(--primary); color:var(--primary); background:#fdf2f3; }
+    .dl-wrap { position:relative; display:inline-block; }
+    #downloadBtn { display:inline-flex; align-items:center; gap:8px; }
+    #downloadBtn[aria-expanded="true"] .dl-caret { transform:rotate(180deg); }
+    .dl-menu { position:absolute; left:0; bottom:calc(100% + 6px); z-index:60; min-width:240px; background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:0 16px 36px -14px rgba(31,27,28,.3); padding:6px; }
+    .dl-menu[hidden] { display:none; }
+    .dl-menu button { width:100%; display:flex; align-items:center; gap:12px; text-align:left; border:0; background:none; padding:9px 10px; border-radius:10px; font:inherit; cursor:pointer; color:var(--text); }
+    .dl-menu button:hover:not(:disabled), .dl-menu button:focus-visible { background:#f8f2f2; outline:none; }
+    .dl-menu button:disabled { opacity:.45; cursor:not-allowed; }
+    .dl-menu strong { display:block; font-size:14px; }
+    .dl-menu small { display:block; font-size:12px; color:var(--muted); }
+    .dl-ico { flex:0 0 36px; height:36px; border-radius:9px; display:grid; place-items:center; font-size:10.5px; font-weight:800; letter-spacing:.03em; color:#fff; }
+    .dl-ico.pdf { background:#c0392b; }
+    .dl-ico.xls { background:#1e7a46; }
     .rf-row { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
     .rf-dd { position:relative; min-width:0; }
     .rf-btn { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; cursor:pointer; font:inherit; }
@@ -179,6 +192,17 @@
         <div class="ai-actions">
           <button class="btn btn-outline" type="button" id="copyReport">Copy</button>
           <button class="btn btn-outline" type="button" id="printReport">Print</button>
+          <div class="dl-wrap">
+            <button class="btn" type="button" id="downloadBtn" aria-haspopup="true" aria-expanded="false" aria-controls="downloadMenu">
+              <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="dl-label">Download</span>
+              <svg class="dl-caret" width="12" height="12" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="dl-menu" id="downloadMenu" role="menu" hidden>
+              <button type="button" role="menuitem" id="dlPdf"><span class="dl-ico pdf">PDF</span><span><strong>Save as PDF</strong><small>Ready to print or send</small></span></button>
+              <button type="button" role="menuitem" id="dlExcel"><span class="dl-ico xls">XLS</span><span><strong>Save as Excel</strong><small>Tables you can sort and total</small></span></button>
+            </div>
+          </div>
           <span class="ai-meta" id="reportMeta"></span>
         </div>
       </div>
@@ -189,6 +213,7 @@
 <nav class="rs-bottom" id="rsBottom" aria-label="Quick navigation"></nav>
 <script src="/assets/js/common.js?v=11"></script>
 <script src="/assets/js/ai-assistant.js?v=8"></script>
+<script src="/assets/js/report-download.js?v=1"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => { navigator.serviceWorker.register("/assets/sw.js"); });

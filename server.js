@@ -44,6 +44,10 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/vendor/docx-preview', express.static(path.join(__dirname, 'node_modules/docx-preview/dist')));
 // Map on the registration page (address must be inside Barangay Mabayuan)
 app.use('/vendor/leaflet', express.static(path.join(__dirname, 'node_modules/leaflet/dist')));
+// Report Generator downloads (PDF / Excel), loaded only when used
+app.use('/vendor/jspdf', express.static(path.join(__dirname, 'node_modules/jspdf/dist')));
+app.use('/vendor/jspdf-autotable', express.static(path.join(__dirname, 'node_modules/jspdf-autotable/dist')));
+app.use('/vendor/exceljs', express.static(path.join(__dirname, 'node_modules/exceljs/dist')));
 app.use('/vendor/jszip', express.static(path.join(__dirname, 'node_modules/jszip/dist')));
 
 app.use(authRoutes);
